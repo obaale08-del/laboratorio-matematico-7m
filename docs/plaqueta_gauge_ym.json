@@ -1,0 +1,8 @@
+{
+  "traza_normalizada_original": 0.8009743296315027,
+  "traza_normalizada_transformada": 0.8009743296315028,
+  "diferencia_absoluta_traza": 1.1102230246251565e-16,
+  "max_diff_P_prime_vs_g0_P_g0_inv": 2.0014830212433605e-16,
+  "max_diff_enlace_U01_prime_vs_U01": 0.3707291681699944,
+  "invariante_gauge_numerico": true
+}
