@@ -1,0 +1,87 @@
+import Mathlib
+
+namespace YangMillsEstructuraEspectral
+
+structure SpectralClusterModel where
+  a : ℝ
+  Δ : ℝ
+  C : ℝ
+  r : ℝ
+  corrAt : ℕ → ℝ
+  ha_pos : 0 < a
+  hΔ_pos : 0 < Δ
+  hC_nonneg : 0 ≤ C
+  hr_eq : r = Real.exp (-(a * Δ))
+  hdecay : ∀ d : ℕ, |corrAt d| ≤ C * r ^ d
+
+theorem r_pos (m : SpectralClusterModel) : 0 < m.r := by
+  rw [m.hr_eq]
+  exact Real.exp_pos _
+
+theorem r_nonneg (m : SpectralClusterModel) : 0 ≤ m.r :=
+  le_of_lt (r_pos m)
+
+theorem r_lt_one (m : SpectralClusterModel) : m.r < 1 := by
+  rw [m.hr_eq, Real.exp_lt_one_iff]
+  have hprod_pos : 0 < m.a * m.Δ := mul_pos m.ha_pos m.hΔ_pos
+  exact neg_lt_zero.mpr hprod_pos
+
+theorem r_le_one (m : SpectralClusterModel) : m.r ≤ 1 :=
+  le_of_lt (r_lt_one m)
+
+theorem pow_le_pow_right_of_r_le_one (m : SpectralClusterModel)
+    {d1 d2 : ℕ} (hd : d1 ≤ d2) :
+    m.r ^ d2 ≤ m.r ^ d1 := by
+  induction hd with
+  | refl => exact le_rfl
+  | @step k _ ih =>
+    have hstep : m.r ^ (k + 1) ≤ m.r ^ k := by
+      rw [pow_succ]
+      exact mul_le_of_le_one_right (pow_nonneg (r_nonneg m) k) (r_le_one m)
+    exact le_trans hstep ih
+
+theorem corrAt_le_bound (m : SpectralClusterModel) (d : ℕ) :
+    m.corrAt d ≤ m.C * m.r ^ d :=
+  le_trans (le_abs_self _) (m.hdecay d)
+
+theorem bound_monotone_in_separation (m : SpectralClusterModel)
+    {d1 d2 : ℕ} (hd : d1 ≤ d2) :
+    m.C * m.r ^ d2 ≤ m.C * m.r ^ d1 :=
+  mul_le_mul_of_nonneg_left (pow_le_pow_right_of_r_le_one m hd) m.hC_nonneg
+
+theorem corrAt_le_earlier_separation_bound (m : SpectralClusterModel)
+    {d1 d2 : ℕ} (hd : d1 ≤ d2) :
+    m.corrAt d2 ≤ m.C * m.r ^ d1 :=
+  le_trans (corrAt_le_bound m d2) (bound_monotone_in_separation m hd)
+
+noncomputable def sampleModel : SpectralClusterModel where
+  a := 1 / 2
+  Δ := 1 / 2
+  C := 4 / 5
+  r := Real.exp (-(1 / 4))
+  corrAt := fun d => (1 / 2 : ℝ) * ((4 / 5 : ℝ) * Real.exp (-(1 / 4)) ^ d)
+  ha_pos := by norm_num
+  hΔ_pos := by norm_num
+  hC_nonneg := by norm_num
+  hr_eq := by
+    have hmul : (1 / 2 : ℝ) * (1 / 2 : ℝ) = 1 / 4 := by norm_num
+    rw [hmul]
+  hdecay := by
+    intro d
+    have hnonneg : 0 ≤ (1 / 2 : ℝ) * ((4 / 5 : ℝ) * Real.exp (-(1 / 4)) ^ d) := by
+      positivity
+    rw [abs_of_nonneg hnonneg]
+    have hbound_nonneg : 0 ≤ (4 / 5 : ℝ) * Real.exp (-(1 / 4)) ^ d := by
+      positivity
+    have hhalf : (1 / 2 : ℝ) ≤ 1 := by norm_num
+    calc
+      (1 / 2 : ℝ) * ((4 / 5 : ℝ) * Real.exp (-(1 / 4)) ^ d)
+          ≤ 1 * ((4 / 5 : ℝ) * Real.exp (-(1 / 4)) ^ d) :=
+            mul_le_mul_of_nonneg_right hhalf hbound_nonneg
+      _ = (4 / 5 : ℝ) * Real.exp (-(1 / 4)) ^ d := one_mul _
+
+theorem sampleModel_corrAt_eight_le :
+    sampleModel.corrAt 8 ≤ (4 / 5 : ℝ) * Real.exp (-(1 / 4 : ℝ)) ^ 2 :=
+  corrAt_le_earlier_separation_bound sampleModel (by norm_num : (2 : ℕ) ≤ 8)
+
+end YangMillsEstructuraEspectral

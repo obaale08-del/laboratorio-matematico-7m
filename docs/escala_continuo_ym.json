@@ -1,0 +1,141 @@
+{
+  "tiempo_euclideo_objetivo": 10.0,
+  "pasos_a": [
+    0.5,
+    0.25,
+    0.1,
+    0.05
+  ],
+  "tamanos_n": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "resultados": [
+    {
+      "N": 4,
+      "delta_0": 0.25,
+      "delta_1": 0.5,
+      "refinamientos_a": [
+        {
+          "a": 0.5,
+          "pasos_t": 20,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.03504345567991062
+        },
+        {
+          "a": 0.25,
+          "pasos_t": 40,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035043455679910705
+        },
+        {
+          "a": 0.1,
+          "pasos_t": 100,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035043455679910865
+        },
+        {
+          "a": 0.05,
+          "pasos_t": 200,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035043455679910206
+        }
+      ]
+    },
+    {
+      "N": 8,
+      "delta_0": 0.25,
+      "delta_1": 0.5,
+      "refinamientos_a": [
+        {
+          "a": 0.5,
+          "pasos_t": 20,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035049447242339625
+        },
+        {
+          "a": 0.25,
+          "pasos_t": 40,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035049447242339715
+        },
+        {
+          "a": 0.1,
+          "pasos_t": 100,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.03504944724233988
+        },
+        {
+          "a": 0.05,
+          "pasos_t": 200,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035049447242339216
+        }
+      ]
+    },
+    {
+      "N": 16,
+      "delta_0": 0.25,
+      "delta_1": 0.5,
+      "refinamientos_a": [
+        {
+          "a": 0.5,
+          "pasos_t": 20,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.0350494473699492
+        },
+        {
+          "a": 0.25,
+          "pasos_t": 40,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.03504944736994929
+        },
+        {
+          "a": 0.1,
+          "pasos_t": 100,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035049447369949444
+        },
+        {
+          "a": 0.05,
+          "pasos_t": 200,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.0350494473699488
+        }
+      ]
+    },
+    {
+      "N": 32,
+      "delta_0": 0.25,
+      "delta_1": 0.5,
+      "refinamientos_a": [
+        {
+          "a": 0.5,
+          "pasos_t": 20,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.03504944736994921
+        },
+        {
+          "a": 0.25,
+          "pasos_t": 40,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.03504944736994929
+        },
+        {
+          "a": 0.1,
+          "pasos_t": 100,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035049447369949444
+        },
+        {
+          "a": 0.05,
+          "pasos_t": 200,
+          "tiempo_euclideo": 10.0,
+          "residuo_excitado": 0.035049447369948784
+        }
+      ]
+    }
+  ]
+}

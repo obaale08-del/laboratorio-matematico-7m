@@ -1,0 +1,207 @@
+{
+  "a": 0.5,
+  "amplitud_c": 0.8,
+  "separaciones": [
+    0,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24
+  ],
+  "series_por_brecha": [
+    {
+      "delta": 0.2,
+      "tasa_r": 0.9048374180359595,
+      "puntos": [
+        {
+          "separacion_d": 0,
+          "distancia_euclidea": 0.0,
+          "correlacion_conectada": 0.6000000000000001,
+          "cota_exponencial": 0.8
+        },
+        {
+          "separacion_d": 2,
+          "distancia_euclidea": 1.0,
+          "correlacion_conectada": 0.49123845184678905,
+          "cota_exponencial": 0.6549846024623854
+        },
+        {
+          "separacion_d": 4,
+          "distancia_euclidea": 2.0,
+          "correlacion_conectada": 0.4021920276213835,
+          "cota_exponencial": 0.5362560368285113
+        },
+        {
+          "separacion_d": 8,
+          "distancia_euclidea": 4.0,
+          "correlacion_conectada": 0.2695973784703328,
+          "cota_exponencial": 0.35946317129377714
+        },
+        {
+          "separacion_d": 12,
+          "distancia_euclidea": 6.0,
+          "correlacion_conectada": 0.18071652714732112,
+          "cota_exponencial": 0.2409553695297615
+        },
+        {
+          "separacion_d": 16,
+          "distancia_euclidea": 8.0,
+          "correlacion_conectada": 0.12113791079679315,
+          "cota_exponencial": 0.1615172143957242
+        },
+        {
+          "separacion_d": 24,
+          "distancia_euclidea": 12.0,
+          "correlacion_conectada": 0.05443077197364743,
+          "cota_exponencial": 0.0725743626315299
+        }
+      ]
+    },
+    {
+      "delta": 0.5,
+      "tasa_r": 0.7788007830714049,
+      "puntos": [
+        {
+          "separacion_d": 0,
+          "distancia_euclidea": 0.0,
+          "correlacion_conectada": 0.6000000000000001,
+          "cota_exponencial": 0.8
+        },
+        {
+          "separacion_d": 2,
+          "distancia_euclidea": 1.0,
+          "correlacion_conectada": 0.36391839582758007,
+          "cota_exponencial": 0.4852245277701068
+        },
+        {
+          "separacion_d": 4,
+          "distancia_euclidea": 2.0,
+          "correlacion_conectada": 0.22072766470286542,
+          "cota_exponencial": 0.2943035529371539
+        },
+        {
+          "separacion_d": 8,
+          "distancia_euclidea": 4.0,
+          "correlacion_conectada": 0.08120116994196763,
+          "cota_exponencial": 0.10826822658929017
+        },
+        {
+          "separacion_d": 12,
+          "distancia_euclidea": 6.0,
+          "correlacion_conectada": 0.029872241020718372,
+          "cota_exponencial": 0.039829654694291165
+        },
+        {
+          "separacion_d": 16,
+          "distancia_euclidea": 8.0,
+          "correlacion_conectada": 0.010989383333240512,
+          "cota_exponencial": 0.01465251111098735
+        },
+        {
+          "separacion_d": 24,
+          "distancia_euclidea": 12.0,
+          "correlacion_conectada": 0.0014872513059998157,
+          "cota_exponencial": 0.0019830017413330877
+        }
+      ]
+    },
+    {
+      "delta": 0.9,
+      "tasa_r": 0.6376281516217733,
+      "puntos": [
+        {
+          "separacion_d": 0,
+          "distancia_euclidea": 0.0,
+          "correlacion_conectada": 0.6000000000000001,
+          "cota_exponencial": 0.8
+        },
+        {
+          "separacion_d": 2,
+          "distancia_euclidea": 1.0,
+          "correlacion_conectada": 0.24394179584435952,
+          "cota_exponencial": 0.32525572779247935
+        },
+        {
+          "separacion_d": 4,
+          "distancia_euclidea": 2.0,
+          "correlacion_conectada": 0.09917933293295196,
+          "cota_exponencial": 0.13223911057726928
+        },
+        {
+          "separacion_d": 8,
+          "distancia_euclidea": 4.0,
+          "correlacion_conectada": 0.016394233468375544,
+          "cota_exponencial": 0.02185897795783406
+        },
+        {
+          "separacion_d": 12,
+          "distancia_euclidea": 6.0,
+          "correlacion_conectada": 0.002709948565567603,
+          "cota_exponencial": 0.0036132647540901373
+        },
+        {
+          "separacion_d": 16,
+          "distancia_euclidea": 8.0,
+          "correlacion_conectada": 0.0004479514850260081,
+          "cota_exponencial": 0.0005972686467013441
+        },
+        {
+          "separacion_d": 24,
+          "distancia_euclidea": 12.0,
+          "correlacion_conectada": 1.223970204670318e-05,
+          "cota_exponencial": 1.6319602728937575e-05
+        }
+      ]
+    },
+    {
+      "delta": 1.4,
+      "tasa_r": 0.4965853037914095,
+      "puntos": [
+        {
+          "separacion_d": 0,
+          "distancia_euclidea": 0.0,
+          "correlacion_conectada": 0.6000000000000001,
+          "cota_exponencial": 0.8
+        },
+        {
+          "separacion_d": 2,
+          "distancia_euclidea": 1.0,
+          "correlacion_conectada": 0.1479581783649639,
+          "cota_exponencial": 0.1972775711532852
+        },
+        {
+          "separacion_d": 4,
+          "distancia_euclidea": 2.0,
+          "correlacion_conectada": 0.03648603757513079,
+          "cota_exponencial": 0.04864805010017438
+        },
+        {
+          "separacion_d": 8,
+          "distancia_euclidea": 4.0,
+          "correlacion_conectada": 0.002218718229889759,
+          "cota_exponencial": 0.0029582909731863455
+        },
+        {
+          "separacion_d": 12,
+          "distancia_euclidea": 6.0,
+          "correlacion_conectada": 0.000134920394507309,
+          "cota_exponencial": 0.00017989385934307866
+        },
+        {
+          "separacion_d": 16,
+          "distancia_euclidea": 8.0,
+          "correlacion_conectada": 8.204517639408576e-06,
+          "cota_exponencial": 1.0939356852544767e-05
+        },
+        {
+          "separacion_d": 24,
+          "distancia_euclidea": 12.0,
+          "correlacion_conectada": 3.0339188090013164e-08,
+          "cota_exponencial": 4.0452250786684216e-08
+        }
+      ]
+    }
+  ]
+}
