@@ -24,3 +24,4 @@ __pycache__/
 certificate_million.json
 *.enc
 *.tar.gz
+docs/exports/
