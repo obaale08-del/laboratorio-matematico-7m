@@ -1,0 +1,117 @@
+{
+  "N": 4,
+  "a": 0.5,
+  "pesos": [
+    0.15,
+    0.25,
+    0.35,
+    0.25
+  ],
+  "brechas": [
+    0.22,
+    0.55,
+    0.9,
+    1.35
+  ],
+  "tasas_r": [
+    0.8958341352965282,
+    0.7595721232249685,
+    0.6376281516217733,
+    0.5091564206075492
+  ],
+  "r1_excitado_dominante": 0.7595721232249685,
+  "razon_q1": 0.8478937040879159,
+  "tasa_decaimiento_relativo_euclideo": 0.3299999999999999,
+  "suma_cocientes_iniciales": 5.666666666666667,
+  "umbrales": {
+    "0.1": {
+      "paso_exacto": 18,
+      "tiempo_euclideo_exacto": 9.0,
+      "paso_cota_geometrica": 25,
+      "tiempo_euclideo_cota": 12.5
+    },
+    "0.01": {
+      "paso_exacto": 32,
+      "tiempo_euclideo_exacto": 16.0,
+      "paso_cota_geometrica": 39,
+      "tiempo_euclideo_cota": 19.5
+    },
+    "0.001": {
+      "paso_exacto": 45,
+      "tiempo_euclideo_exacto": 22.5,
+      "paso_cota_geometrica": 53,
+      "tiempo_euclideo_cota": 26.5
+    },
+    "0.0001": {
+      "paso_exacto": 59,
+      "tiempo_euclideo_exacto": 29.5,
+      "paso_cota_geometrica": 67,
+      "tiempo_euclideo_cota": 33.5
+    }
+  },
+  "muestras": [
+    {
+      "t": 0,
+      "tiempo_euclideo": 0.0,
+      "residuo_exacto": 5.666666666666667,
+      "cota_geometrica": 5.666666666666667,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 4,
+      "tiempo_euclideo": 2.0,
+      "residuo_exacto": 1.6342115116357379,
+      "cota_geometrica": 2.9288242287862962,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 8,
+      "tiempo_euclideo": 4.0,
+      "residuo_exacto": 0.6170816363856152,
+      "cota_geometrica": 1.5137667111398192,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 12,
+      "tiempo_euclideo": 6.0,
+      "residuo_exacto": 0.2714599402050001,
+      "cota_geometrica": 0.7823923447617264,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 16,
+      "tiempo_euclideo": 8.0,
+      "residuo_exacto": 0.12925852828645817,
+      "cota_geometrica": 0.40438052748618797,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 20,
+      "tiempo_euclideo": 10.0,
+      "residuo_exacto": 0.06409137588747424,
+      "cota_geometrica": 0.20900461527369357,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 24,
+      "tiempo_euclideo": 12.0,
+      "residuo_exacto": 0.03244102127495429,
+      "cota_geometrica": 0.10802431431913273,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 28,
+      "tiempo_euclideo": 14.0,
+      "residuo_exacto": 0.016592747200571852,
+      "cota_geometrica": 0.05583251101339454,
+      "cota_domina_exacto": true
+    },
+    {
+      "t": 32,
+      "tiempo_euclideo": 16.0,
+      "residuo_exacto": 0.008531347354703811,
+      "cota_geometrica": 0.028857107825295467,
+      "cota_domina_exacto": true
+    }
+  ]
+}
