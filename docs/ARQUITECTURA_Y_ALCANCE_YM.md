@@ -1,14 +1,13 @@
-# Arquitectura y Alcance — Laboratorio Matemático Yang-Mills
+# Arquitectura y Alcance — Bloque Yang-Mills
 
-## 1. Principio de separación estricta
-Este entorno separa en capas auditables:
-- **Simulación numérica (`scripts/`):** evaluación de fórmulas, series de decaimiento y comparaciones paramétricas en JSON/JSONL.
-- **Verificación formal (`lean_templates/`):** demostraciones comprobadas por el kernel de Lean 4 (`lake env lean`) con `0` `sorry`.
-- **Auditoría (`scripts/auditar_lean_ym.py` y `#print axioms`):** trazabilidad de declaraciones, `sorry` y dependencias axiomáticas.
+## 1. Propósito del laboratorio
+Laboratorio de exploración numérica en Python y verificación formal en Lean 4 sobre modelos discretos, de red, espectros de $N$ modos finitos y cocientes/residuos de modos excitados frente a un modo dominante de menor brecha.
 
-## 2. Estado de dependencias axiomáticas
-- **Módulos con base estándar (`[propext, Classical.choice, Quot.sound]`):** `yang_mills.lean`, `yang_mills_dos_niveles.lean`, `yang_mills_mass_gap.lean`, `yang_mills_mass_gap_positivity.lean`, `yang_mills_puente.lean` y `yang_mills_puente_enlace.lean`.
-- **Módulo con axioma postulado (`yang_mills_universal_open_problem`):** `rigorous_yang_mills.lean`, donde se encapsula el enunciado abierto universal sin tratarlo como teorema demostrado.
+## 2. Alcance y separación respecto al problema abierto
+* **Lo que este laboratorio verifica:** propiedades algebraicas y analíticas elementales en Lean 4 (`sorry=0`), puentes entre brecha $\Delta$ y tasa $r = e^{-a\Delta}$, decrecimiento paso a paso, envolventes por el modo de menor brecha y comportamiento de cocientes/residuos excitados, contrastados numéricamente en Python con salidas JSON en `docs/`.
+* **Lo que NO resuelve:** el problema abierto de Yang-Mills y la existencia de brecha de masa en $\mathbb{R}^4$ (construcción rigurosa de la teoría cuántica de campos en 4D con grupo de gauge compacto simple y demostración de $\Delta > 0$ en el límite continuo y de volumen infinito). Ese límite se mantiene explícitamente aislado en `lean_templates/rigorous_yang_mills.lean` mediante `yang_mills_universal_open_problem`.
 
-## 3. Alcance frente al problema de Yang-Mills en 4D
-Los resultados actuales cubren desigualdades reales, orden espectral abstracto, decaimiento discreto $C(t) = c_1 r^t$ y comparaciones entre brechas/tasas. No constituyen una prueba constructiva de existencia ni de brecha de masa $\Delta > 0$ para una teoría cuántica de Yang-Mills en $\mathbb{R}^4$ con grupo compacto simple no abeliano.
+## 3. Módulos formales y scripts asociados
+* **Base y brecha:** `rigorous_yang_mills.lean`, `yang_mills.lean`, `yang_mills_mass_gap.lean`, `yang_mills_mass_gap_positivity.lean`.
+* **Puentes y plaqueta:** `yang_mills_puente.lean`, `yang_mills_puente_brecha_r.lean`, `yang_mills_puente_enlace.lean`, `yang_mills_plaqueta_gauge.lean`, `yang_mills_plaqueta_correlacion.lean`.
+* **Dos niveles, $N$ términos y cocientes de modos excitados:** `yang_mills_dos_niveles.lean`, `yang_mills_dos_terminos_decaimiento.lean`, `yang_mills_dominancia_brecha.lean`, `yang_mills_n_terminos_dominancia.lean`, `yang_mills_cociente_modos_excitados.lean`.
