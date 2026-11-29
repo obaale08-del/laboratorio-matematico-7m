@@ -54,6 +54,17 @@ theorem corrAt_le_earlier_separation_bound (m : SpectralClusterModel)
     m.corrAt d2 ≤ m.C * m.r ^ d1 :=
   le_trans (corrAt_le_bound m d2) (bound_monotone_in_separation m hd)
 
+theorem shifted_bound_factorization (m : SpectralClusterModel) (d1 k : ℕ) :
+    m.C * m.r ^ (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k := by
+  rw [pow_add, ← mul_assoc]
+
+theorem exp_decay_rate_monotone_in_gap {a Δ1 Δ2 : ℝ}
+    (ha_pos : 0 < a) (hΔ : Δ1 ≤ Δ2) :
+    Real.exp (-(a * Δ2)) ≤ Real.exp (-(a * Δ1)) := by
+  apply Real.exp_le_exp.mpr
+  apply neg_le_neg
+  exact mul_le_mul_of_nonneg_left hΔ (le_of_lt ha_pos)
+
 noncomputable def sampleModel : SpectralClusterModel where
   a := 1 / 2
   Δ := 1 / 2
