@@ -1,0 +1,270 @@
+{
+  "N": 4,
+  "a": 0.5,
+  "pesos": [
+    0.15,
+    0.25,
+    0.35,
+    0.25
+  ],
+  "brechas": [
+    0.22,
+    0.55,
+    0.9,
+    1.35
+  ],
+  "tasas_r": [
+    0.8958341352965282,
+    0.7595721232249685,
+    0.6376281516217733,
+    0.5091564206075492
+  ],
+  "cocientes_iniciales": {
+    "modo_1": 1.6666666666666667,
+    "modo_2": 2.3333333333333335,
+    "modo_3": 1.6666666666666667
+  },
+  "cota_residuo_inicial": 5.666666666666667,
+  "todos_los_cocientes_decrecen": true,
+  "todas_las_cotas_cumplen": true,
+  "serie": [
+    {
+      "t": 0,
+      "tiempo_euclideo": 0.0,
+      "cocientes_excitados": {
+        "modo_1": 1.6666666666666667,
+        "modo_2": 2.3333333333333335,
+        "modo_3": 1.6666666666666667
+      },
+      "residuo_excitado_normalizado": 5.666666666666667,
+      "residuo_siguiente": 4.02122050452185,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 1,
+      "tiempo_euclideo": 0.5,
+      "cocientes_excitados": {
+        "modo_1": 1.4131561734798597,
+        "modo_2": 1.6607974197794229,
+        "modo_3": 0.9472669112625675
+      },
+      "residuo_excitado_normalizado": 4.02122050452185,
+      "residuo_siguiente": 2.9187012986100083,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 2,
+      "tiempo_euclideo": 1.0,
+      "cocientes_excitados": {
+        "modo_1": 1.1982062223865437,
+        "modo_2": 1.1821063155197096,
+        "modo_3": 0.538388760703755
+      },
+      "residuo_excitado_normalizado": 2.9187012986100083,
+      "residuo_siguiente": 2.1633384209438953,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 3,
+      "tiempo_euclideo": 1.5,
+      "cocientes_excitados": {
+        "modo_1": 1.0159515121605156,
+        "modo_2": 0.841388193737183,
+        "modo_3": 0.3059987150461965
+      },
+      "residuo_excitado_normalizado": 2.1633384209438953,
+      "residuo_siguiente": 1.6342115116357379,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 4,
+      "tiempo_euclideo": 2.0,
+      "cocientes_excitados": {
+        "modo_1": 0.8614188908194989,
+        "modo_2": 0.598875146224964,
+        "modo_3": 0.17391747459127507
+      },
+      "residuo_excitado_normalizado": 1.6342115116357379,
+      "residuo_siguiente": 1.2555009716136944,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 5,
+      "tiempo_euclideo": 2.5,
+      "cocientes_excitados": {
+        "modo_1": 0.7303916541082488,
+        "modo_2": 0.4262615561230477,
+        "modo_3": 0.09884776138239791
+      },
+      "residuo_excitado_normalizado": 1.2555009716136944,
+      "residuo_siguiente": 0.9788759385856908,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 6,
+      "tiempo_euclideo": 3.0,
+      "cocientes_excitados": {
+        "modo_1": 0.6192944850367429,
+        "modo_2": 0.3034003253829939,
+        "modo_3": 0.056181128165954025
+      },
+      "residuo_excitado_normalizado": 0.9788759385856908,
+      "residuo_siguiente": 0.7729783566125626,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 7,
+      "tiempo_euclideo": 3.5,
+      "cocientes_excitados": {
+        "modo_1": 0.5250958948390224,
+        "modo_2": 0.21595134752413445,
+        "modo_3": 0.031931114249405826
+      },
+      "residuo_excitado_normalizado": 0.7729783566125626,
+      "residuo_siguiente": 0.6170816363856152,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 8,
+      "tiempo_euclideo": 4.0,
+      "cocientes_excitados": {
+        "modo_1": 0.4452255032764174,
+        "modo_2": 0.15370776032827366,
+        "modo_3": 0.01814837278092409
+      },
+      "residuo_excitado_normalizado": 0.6170816363856152,
+      "residuo_siguiente": 0.4972233351245979,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 9,
+      "tiempo_euclideo": 4.5,
+      "cocientes_excitados": {
+        "modo_1": 0.3775039011274481,
+        "modo_2": 0.10940462217997322,
+        "modo_3": 0.010314811817176568
+      },
+      "residuo_excitado_normalizado": 0.4972233351245979,
+      "residuo_siguiente": 0.40381667223353807,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 10,
+      "tiempo_euclideo": 5.0,
+      "cocientes_excitados": {
+        "modo_1": 0.32008318103459027,
+        "modo_2": 0.07787096324076093,
+        "modo_3": 0.005862527958186888
+      },
+      "residuo_excitado_normalizado": 0.40381667223353807,
+      "residuo_siguiente": 0.3301547818740587,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 11,
+      "tiempo_euclideo": 5.5,
+      "cocientes_excitados": {
+        "modo_1": 0.2713965139836617,
+        "modo_2": 0.05542624063971172,
+        "modo_3": 0.0033320272506852833
+      },
+      "residuo_excitado_normalizado": 0.3301547818740587,
+      "residuo_siguiente": 0.2714599402050001,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 12,
+      "tiempo_euclideo": 6.0,
+      "cocientes_excitados": {
+        "modo_1": 0.2301153955181548,
+        "modo_2": 0.03945075318964569,
+        "modo_3": 0.001893791497199612
+      },
+      "residuo_excitado_normalizado": 0.2714599402050001,
+      "residuo_siguiente": 0.22426962601784278,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 13,
+      "tiempo_euclideo": 6.5,
+      "cocientes_excitados": {
+        "modo_1": 0.19511339507354405,
+        "modo_2": 0.02807987533102217,
+        "modo_3": 0.0010763556132765536
+      },
+      "residuo_excitado_normalizado": 0.22426962601784278,
+      "residuo_siguiente": 0.18603359882789683,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 14,
+      "tiempo_euclideo": 7.0,
+      "cocientes_excitados": {
+        "modo_1": 0.16543541926607616,
+        "modo_2": 0.019986421927495494,
+        "modo_3": 0.0006117576343251645
+      },
+      "residuo_excitado_normalizado": 0.18603359882789683,
+      "residuo_siguiente": 0.15484509107387895,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 15,
+      "tiempo_euclideo": 7.5,
+      "cocientes_excitados": {
+        "modo_1": 0.14027165042885067,
+        "modo_2": 0.014225741986203171,
+        "modo_3": 0.00034769865882509633
+      },
+      "residuo_excitado_normalizado": 0.15484509107387895,
+      "residuo_siguiente": 0.12925852828645817,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    },
+    {
+      "t": 16,
+      "tiempo_euclideo": 8.0,
+      "cocientes_excitados": {
+        "modo_1": 0.11893544926064349,
+        "modo_2": 0.01012546096505744,
+        "modo_3": 0.00019761806075723178
+      },
+      "residuo_excitado_normalizado": 0.12925852828645817,
+      "residuo_siguiente": 0.10816393947020045,
+      "cota_residuo_inicial": 5.666666666666667,
+      "decrece_estricto_cada_cociente": true,
+      "cumple_cota_residuo": true
+    }
+  ]
+}
