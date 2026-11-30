@@ -54,6 +54,11 @@ theorem corrAt_le_earlier_separation_bound (m : SpectralClusterModel)
     m.corrAt d2 ≤ m.C * m.r ^ d1 :=
   le_trans (corrAt_le_bound m d2) (bound_monotone_in_separation m hd)
 
+theorem corrAt_le_eps_of_earlier_bound (m : SpectralClusterModel) {d0 d : ℕ} {eps : ℝ}
+    (hd : d0 ≤ d) (hbound_eps : m.C * m.r ^ d0 ≤ eps) :
+    m.corrAt d ≤ eps :=
+  le_trans (corrAt_le_earlier_separation_bound m hd) hbound_eps
+
 theorem shifted_bound_factorization (m : SpectralClusterModel) (d1 k : ℕ) :
     m.C * m.r ^ (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k := by
   rw [pow_add, ← mul_assoc]
