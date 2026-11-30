@@ -63,6 +63,24 @@ theorem shifted_bound_factorization (m : SpectralClusterModel) (d1 k : ℕ) :
     m.C * m.r ^ (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k := by
   rw [pow_add, ← mul_assoc]
 
+theorem corrAt_shifted_by_factor (m : SpectralClusterModel) (d1 k : ℕ) :
+    m.corrAt (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k :=
+  le_trans (corrAt_le_bound m (d1 + k)) (shifted_bound_factorization m d1 k)
+
+theorem corrAt_shifted_by_factor_comm (m : SpectralClusterModel) (d1 k : ℕ) :
+    m.corrAt (d1 + k) ≤ m.C * m.r ^ k * m.r ^ d1 := by
+  have h : m.corrAt (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k :=
+    corrAt_shifted_by_factor m d1 k
+  rw [mul_right_comm] at h
+  exact h
+
+theorem corrAt_shifted_le_eps_of_min_bound (m : SpectralClusterModel)
+    {d_min d1 : ℕ} (k : ℕ) {eps : ℝ}
+    (hd_min : d_min ≤ d1) (hbound_eps : m.C * m.r ^ d_min ≤ eps) :
+    m.corrAt (d1 + k) ≤ eps := by
+  have hd_total : d_min ≤ d1 + k := Nat.le_trans hd_min (Nat.le_add_right d1 k)
+  exact corrAt_le_eps_of_earlier_bound m hd_total hbound_eps
+
 theorem exp_decay_rate_monotone_in_gap {a Δ1 Δ2 : ℝ}
     (ha_pos : 0 < a) (hΔ : Δ1 ≤ Δ2) :
     Real.exp (-(a * Δ2)) ≤ Real.exp (-(a * Δ1)) := by

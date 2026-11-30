@@ -22,6 +22,31 @@ def separacion_minima_bajo_umbral(
     return None
 
 
+def construir_comparaciones_brechas(
+    brechas_ordenadas: list[float],
+    a: float,
+) -> list[dict]:
+    comparaciones = []
+    n = len(brechas_ordenadas)
+    for i in range(n):
+        for j in range(i + 1, n):
+            d1 = brechas_ordenadas[i]
+            d2 = brechas_ordenadas[j]
+            r1 = math.exp(-a * d1)
+            r2 = math.exp(-a * d2)
+            cociente = r2 / r1
+            comparaciones.append({
+                "delta_1": d1,
+                "delta_2": d2,
+                "incremento_brecha": round(d2 - d1, 8),
+                "tasa_r1": r1,
+                "tasa_r2": r2,
+                "cociente_r2_sobre_r1": cociente,
+                "reduccion_por_paso_pct": round((1.0 - cociente) * 100.0, 4),
+            })
+    return comparaciones
+
+
 def simular_cluster(
     brechas: list[float] | None = None,
     a: float = 0.5,
@@ -39,8 +64,9 @@ def simular_cluster(
     assert all(d > 0.0 for d in brechas)
     assert all(s >= 0 for s in separaciones)
 
+    brechas_ordenadas = sorted(brechas)
     series = []
-    for delta in brechas:
+    for delta in brechas_ordenadas:
         r = math.exp(-a * delta)
         d_min = separacion_minima_bajo_umbral(amplitud_c, r, umbral_eps, max_d_busqueda)
         puntos = []
@@ -63,12 +89,15 @@ def simular_cluster(
             "puntos": puntos,
         })
 
+    comparaciones = construir_comparaciones_brechas(brechas_ordenadas, a)
+
     salida = {
         "a": a,
         "amplitud_c": amplitud_c,
         "umbral_eps": umbral_eps,
         "separaciones": separaciones,
         "series_por_brecha": series,
+        "comparaciones_brechas": comparaciones,
     }
     OUT_JSON.write_text(json.dumps(salida, indent=2), encoding="utf-8")
     print(f"umbral_eps={umbral_eps} | delta | r        | d_min | cota(d=8)")
@@ -78,6 +107,16 @@ def simular_cluster(
         print(
             f"{'':<{len(f'umbral_eps={umbral_eps} | ')}}"
             f"{s['delta']:<5.2f} | {s['tasa_r']:<8.6f} | {d_min_str:<5} | {p_map.get(8, 0.0):<9.6f}"
+        )
+    print("Comparaciones (d_min_1 -> d_min_2 y r2/r1):")
+    dmin_map = {s["delta"]: s["d_min_umbral"] for s in series}
+    for c in comparaciones:
+        dm1 = dmin_map[c["delta_1"]]
+        dm2 = dmin_map[c["delta_2"]]
+        print(
+            f"  Delta {c['delta_1']:.2f} -> {c['delta_2']:.2f} | "
+            f"r2/r1={c['cociente_r2_sobre_r1']:.6f} (-{c['reduccion_por_paso_pct']:.2f}%) | "
+            f"d_min: {dm1} -> {dm2}"
         )
     print(f"Guardado en: {OUT_JSON}")
 
