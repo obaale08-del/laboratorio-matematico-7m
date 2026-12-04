@@ -531,6 +531,36 @@ theorem iterarRefinamiento_cotaSuperior_eq_inv_pow (pc : EstadoPlaquetaContinuo)
       2 * pc.acoplePlaqueta * (factorRef ^ n)⁻¹ := by
   rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
 
+/-- Con `0 < factorRef` y `factorRef < 1`, el factor de compensación por espaciado
+    aumenta estrictamente en cada refinamiento (`n` a `n + 1`). -/
+lemma iterarRefinamiento_factorCompEspaciado_lt_succ (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) <
+      factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne (n + 1)) := by
+  rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow,
+    iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
+  have hpow_pos : 0 < factorRef ^ (n + 1) := pow_pos hFactorPos (n + 1)
+  have hpow_lt : factorRef ^ (n + 1) < factorRef ^ n := by
+    rw [pow_succ]
+    exact mul_lt_of_lt_one_right (pow_pos hFactorPos n) hFactorLtOne
+  have hdiv : (1 : ℝ) / factorRef ^ n < 1 / factorRef ^ (n + 1) :=
+    one_div_lt_one_div_of_lt hpow_pos hpow_lt
+  simpa [one_div] using hdiv
+
+/-- Con `0 < factorRef` y `factorRef < 1`, `factorCompEspaciado` es estrictamente creciente
+    respecto al número de refinamientos `n`. -/
+theorem iterarRefinamiento_factorCompEspaciado_strictMono (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) :
+    StrictMono (fun n : ℕ =>
+      factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)) :=
+  strictMono_nat_of_lt_succ
+    (iterarRefinamiento_factorCompEspaciado_lt_succ pc p factorRef hFactorPos hFactorLtOne)
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
