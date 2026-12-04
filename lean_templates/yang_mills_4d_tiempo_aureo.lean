@@ -128,7 +128,7 @@ def avanzarPlaqueta (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) :
 /-- Transición de refinamiento que reduce `espaciadoA` mediante `factorRef ∈ (0, 1)`
     y avanza el estado base con `p`. -/
 def refinarPlaqueta (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) (factorRef : ℝ)
-    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) : EstadoPlaquetaContinuo where
+    (hFactorPos : 0 < factorRef) (_hFactorLtOne : factorRef < 1) : EstadoPlaquetaContinuo where
   base := avanzarEstado pc.base p
   espaciadoA := pc.espaciadoA * factorRef
   acoplePlaqueta := pc.acoplePlaqueta
@@ -348,18 +348,43 @@ theorem refinarPlaqueta_acople_reescalado_acotado (pc : EstadoPlaquetaContinuo)
     acoplePlaquetaReescalado_acotado_pos
       (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne) factorComp hCompPos
 
+lemma iterarRefinamiento_acoplePlaqueta_eq (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).acoplePlaqueta =
+      pc.acoplePlaqueta := by
+  induction n with
+  | zero => rfl
+  | succ m ih => simpa [iterarRefinamiento, refinarPlaqueta] using ih
+
+/-- Tras `n` refinamientos con `factorComp > 0`, el acoplamiento de plaqueta reescalado
+    permanece en `[0, 2 * pc.acoplePlaqueta * factorComp]`. -/
+theorem iterarRefinamiento_acople_reescalado_acotado (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (factorComp : ℝ) (hCompPos : 0 < factorComp) (n : ℕ) :
+    0 ≤ acoplePlaquetaReescalado
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) factorComp ∧
+      acoplePlaquetaReescalado
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) factorComp ≤
+        2 * pc.acoplePlaqueta * factorComp := by
+  have h := acoplePlaquetaReescalado_acotado_pos
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) factorComp hCompPos
+  rw [iterarRefinamiento_acoplePlaqueta_eq] at h
+  exact h
+
 lemma iterarRefinamiento_espaciado_le (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion)
-    (factorRef : ℝ) (hFactorPos : 0 < factorRef) (_hFactorLtOne : factorRef < 1) (n : ℕ) :
-    (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne n).espaciadoA ≤ pc.espaciadoA := by
+    (factorRef : ℝ) (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA ≤ pc.espaciadoA := by
   induction n with
   | zero => exact le_rfl
   | succ m ih =>
     have hstep :
-        (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne (m + 1)).espaciadoA <
-          (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne m).espaciadoA :=
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne (m + 1)).espaciadoA <
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m).espaciadoA :=
       (refinarPlaqueta_reduce_espaciado
-        (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne m) p
-        factorRef hFactorPos _hFactorLtOne).2
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m) p
+        factorRef hFactorPos hFactorLtOne).2
     linarith
 
 noncomputable def estadoMuestra4D : EstadoYM4DTiempo where
