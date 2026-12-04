@@ -641,6 +641,20 @@ lemma cota_por_decaimiento_geometrico (factorRef : ℝ) (hFactorPos : 0 < factor
       _ = C := mul_one C
   linarith
 
+/-- Corolario directo: si un acoplamiento o defecto efectivo `c n` decae geométricamente
+    como `c n ≤ C * factorRef ^ n` con `0 < factorRef < 1`, entonces el producto
+    `c n * factorCompEspaciado` queda acotado uniformemente por `C` en todo refinamiento `n`. -/
+theorem compensacion_geometrica_factorCompEspaciado (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (c : ℕ → ℝ) (C : ℝ)
+    (hDec : ∀ n : ℕ, c n ≤ C * factorRef ^ n) (n : ℕ) :
+    c n * factorCompEspaciado pc
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ≤ C := by
+  refine compensacion_asintotica_acotada pc p factorRef hFactorPos hFactorLtOne c C ?_ n
+  intro k
+  exact cota_por_decaimiento_geometrico factorRef hFactorPos c C hDec k
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
