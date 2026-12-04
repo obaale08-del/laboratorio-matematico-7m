@@ -675,6 +675,28 @@ theorem compensacion_potencia_superior (pc : EstadoPlaquetaContinuo)
     mul_le_mul_of_nonneg_left hpowLe hCPos
   exact le_trans (hDecPow m) hmulLe
 
+/-- Teorema resumen de condiciones de compensación asintótica para `factorCompEspaciado`
+    con `0 < factorRef < 1`: agrupa la cota directa compensada, el decaimiento geométrico
+    (`c m ≤ C * factorRef ^ m`) y el decaimiento en potencias superiores (`c m ≤ C * factorRef ^ (k * m)`
+    con `1 ≤ k` y `0 ≤ C`) en el refinamiento `n`. -/
+theorem compensacion_resumen_condiciones (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (c : ℕ → ℝ) (C : ℝ) (hCPos : 0 ≤ C) (k : ℕ) (hk : 1 ≤ k)
+    (hComp : ∀ m : ℕ, c m * (factorRef ^ m)⁻¹ ≤ C)
+    (hDec : ∀ m : ℕ, c m ≤ C * factorRef ^ m)
+    (hDecPow : ∀ m : ℕ, c m ≤ C * factorRef ^ (k * m)) (n : ℕ) :
+    (c n * factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ≤ C) ∧
+    (c n * factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ≤ C) ∧
+    (c n * factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ≤ C) := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact compensacion_asintotica_acotada pc p factorRef hFactorPos hFactorLtOne c C hComp n
+  · exact compensacion_geometrica_factorCompEspaciado pc p factorRef hFactorPos hFactorLtOne c C hDec n
+  · exact compensacion_potencia_superior pc p factorRef hFactorPos hFactorLtOne c C hCPos k hk hDecPow n
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
