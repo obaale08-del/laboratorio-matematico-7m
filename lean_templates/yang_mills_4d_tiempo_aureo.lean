@@ -121,6 +121,27 @@ def avanzarPlaqueta (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) :
   hTrazaGeNegOne := pc.hTrazaGeNegOne
   hTrazaLeOne := pc.hTrazaLeOne
 
+/-- Transición de refinamiento que reduce `espaciadoA` mediante `factorRef ∈ (0, 1)`
+    y avanza el estado base con `p`. -/
+def refinarPlaqueta (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) : EstadoPlaquetaContinuo where
+  base := avanzarEstado pc.base p
+  espaciadoA := pc.espaciadoA * factorRef
+  acoplePlaqueta := pc.acoplePlaqueta
+  trazaNormalizada := pc.trazaNormalizada
+  hEspaciadoPos := mul_pos pc.hEspaciadoPos hFactorPos
+  hAcoplePlaquetaNonneg := pc.hAcoplePlaquetaNonneg
+  hTrazaGeNegOne := pc.hTrazaGeNegOne
+  hTrazaLeOne := pc.hTrazaLeOne
+
+/-- Iteración de `n` pasos de refinamiento con factor constante `factorRef ∈ (0, 1)`. -/
+def iterarRefinamiento (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (_hFactorLtOne : factorRef < 1) : ℕ → EstadoPlaquetaContinuo
+  | 0 => pc
+  | n + 1 =>
+    refinarPlaqueta (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne n) p
+      factorRef hFactorPos _hFactorLtOne
+
 lemma temperatura_positiva (est : EstadoYM4DTiempo) : 0 < est.temperatura :=
   est.hTempPos
 
@@ -250,8 +271,6 @@ theorem iterarEstado_estabilidad_n (est : EstadoYM4DTiempo) (p : ParametrosTrans
       rw [← iterarEstado_brechaMin_eq]
       exact le_max_left _ _
 
-/-- Tras `n` iteraciones de transición, el correlador a `k` pasos sigue no negativo
-    y acotado por la amplitud inicial `est.amplitud`. -/
 theorem iterarEstado_correlador_acotado (est : EstadoYM4DTiempo) (p : ParametrosTransicion)
     (n k : ℕ) :
     0 ≤ correladorPaso (iterarEstado est p n) k ∧
@@ -260,7 +279,6 @@ theorem iterarEstado_correlador_acotado (est : EstadoYM4DTiempo) (p : Parametros
   rw [iterarEstado_amplitud_eq] at h
   exact h
 
-/-- Avanzar la plaqueta conserva la brecha mínima base y mantiene el defecto en `[0, 2]`. -/
 theorem avanzarPlaqueta_conserva_cotas (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) :
     pc.base.brechaMin ≤ (avanzarPlaqueta pc p).base.brecha ∧
       0 ≤ defectoPlaqueta (avanzarPlaqueta pc p) ∧
@@ -268,6 +286,46 @@ theorem avanzarPlaqueta_conserva_cotas (pc : EstadoPlaquetaContinuo) (p : Parame
   refine ⟨?_, defecto_plaqueta_nonneg (avanzarPlaqueta pc p),
     defecto_plaqueta_le_dos (avanzarPlaqueta pc p)⟩
   exact avanzarEstado_brecha_ge_min pc.base p
+
+/-- Un paso de refinamiento reduce estrictamente `espaciadoA` manteniendo `> 0`. -/
+lemma refinarPlaqueta_reduce_espaciado (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion)
+    (factorRef : ℝ) (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) :
+    0 < (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne).espaciadoA ∧
+      (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne).espaciadoA < pc.espaciadoA := by
+  refine ⟨mul_pos pc.hEspaciadoPos hFactorPos, ?_⟩
+  exact mul_lt_of_lt_one_right pc.hEspaciadoPos hFactorLtOne
+
+/-- Refinar conserva la cota de brecha, el rango del correlador a `k` pasos y el defecto
+    de plaqueta en `[0, 2]`. -/
+theorem refinarPlaqueta_preserva_brecha_y_correlador (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (k : ℕ) :
+    pc.base.brechaMin ≤ (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne).base.brecha ∧
+      0 ≤ correladorPaso (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne).base k ∧
+      correladorPaso (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne).base k ≤
+        pc.base.amplitud ∧
+      0 ≤ defectoPlaqueta (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne) ∧
+      defectoPlaqueta (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne) ≤ 2 := by
+  have hcorr := correlador_acotado_por_amplitud (avanzarEstado pc.base p) k
+  simp only [avanzarEstado] at hcorr
+  refine ⟨avanzarEstado_brecha_ge_min pc.base p, hcorr.1, hcorr.2, ?_, ?_⟩
+  · exact defecto_plaqueta_nonneg (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne)
+  · exact defecto_plaqueta_le_dos (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne)
+
+/-- Tras `n` refinamientos, el espaciado es menor o igual que el espaciado inicial `pc.espaciadoA`. -/
+lemma iterarRefinamiento_espaciado_le (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion)
+    (factorRef : ℝ) (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA ≤ pc.espaciadoA := by
+  induction n with
+  | zero => exact le_rfl
+  | succ m ih =>
+    have hstep :
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne (m + 1)).espaciadoA <
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m).espaciadoA :=
+      (refinarPlaqueta_reduce_espaciado
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m) p
+        factorRef hFactorPos hFactorLtOne).2
+    linarith
 
 noncomputable def estadoMuestra4D : EstadoYM4DTiempo where
   tiempo := 0
