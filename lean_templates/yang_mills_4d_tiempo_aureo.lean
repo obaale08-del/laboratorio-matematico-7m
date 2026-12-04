@@ -81,6 +81,10 @@ def margenBrecha (est : EstadoYM4DTiempo) : ℝ :=
 def defectoPlaqueta (pc : EstadoPlaquetaContinuo) : ℝ :=
   1 - pc.trazaNormalizada
 
+/-- Acoplamiento de plaqueta reescalado mediante un factor de compensación `factorComp`. -/
+def acoplePlaquetaReescalado (pc : EstadoPlaquetaContinuo) (factorComp : ℝ) : ℝ :=
+  pc.acoplePlaqueta * defectoPlaqueta pc * factorComp
+
 /-- Transición de estado paso a paso preservando `brechaMin`, positividad térmica y cotas. -/
 def avanzarEstado (est : EstadoYM4DTiempo) (p : ParametrosTransicion) : EstadoYM4DTiempo where
   tiempo := est.tiempo + p.dt
@@ -226,6 +230,26 @@ lemma defecto_plaqueta_le_dos (pc : EstadoPlaquetaContinuo) :
   unfold defectoPlaqueta
   linarith [pc.hTrazaGeNegOne]
 
+/-- Con un factor de compensación positivo `factorComp > 0`, el acoplamiento de plaqueta
+    reescalado queda acotado en `[0, 2 * acoplePlaqueta * factorComp]`. -/
+theorem acoplePlaquetaReescalado_acotado_pos (pc : EstadoPlaquetaContinuo) (factorComp : ℝ)
+    (hCompPos : 0 < factorComp) :
+    0 ≤ acoplePlaquetaReescalado pc factorComp ∧
+      acoplePlaquetaReescalado pc factorComp ≤ 2 * pc.acoplePlaqueta * factorComp := by
+  unfold acoplePlaquetaReescalado
+  have hdef0 : 0 ≤ defectoPlaqueta pc := defecto_plaqueta_nonneg pc
+  have hdef2 : defectoPlaqueta pc ≤ 2 := defecto_plaqueta_le_dos pc
+  have hac_def0 : 0 ≤ pc.acoplePlaqueta * defectoPlaqueta pc :=
+    mul_nonneg pc.hAcoplePlaquetaNonneg hdef0
+  have hac_def2 : pc.acoplePlaqueta * defectoPlaqueta pc ≤ pc.acoplePlaqueta * 2 :=
+    mul_le_mul_of_nonneg_left hdef2 pc.hAcoplePlaquetaNonneg
+  constructor
+  · exact mul_nonneg hac_def0 (le_of_lt hCompPos)
+  · have hmul : pc.acoplePlaqueta * defectoPlaqueta pc * factorComp ≤
+        (pc.acoplePlaqueta * 2) * factorComp :=
+      mul_le_mul_of_nonneg_right hac_def2 (le_of_lt hCompPos)
+    linarith
+
 lemma avanzarEstado_preserva_brechaMin (est : EstadoYM4DTiempo) (p : ParametrosTransicion) :
     (avanzarEstado est p).brechaMin = est.brechaMin :=
   rfl
@@ -287,7 +311,6 @@ theorem avanzarPlaqueta_conserva_cotas (pc : EstadoPlaquetaContinuo) (p : Parame
     defecto_plaqueta_le_dos (avanzarPlaqueta pc p)⟩
   exact avanzarEstado_brecha_ge_min pc.base p
 
-/-- Un paso de refinamiento reduce estrictamente `espaciadoA` manteniendo `> 0`. -/
 lemma refinarPlaqueta_reduce_espaciado (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion)
     (factorRef : ℝ) (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) :
     0 < (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne).espaciadoA ∧
@@ -295,8 +318,6 @@ lemma refinarPlaqueta_reduce_espaciado (pc : EstadoPlaquetaContinuo) (p : Parame
   refine ⟨mul_pos pc.hEspaciadoPos hFactorPos, ?_⟩
   exact mul_lt_of_lt_one_right pc.hEspaciadoPos hFactorLtOne
 
-/-- Refinar conserva la cota de brecha, el rango del correlador a `k` pasos y el defecto
-    de plaqueta en `[0, 2]`. -/
 theorem refinarPlaqueta_preserva_brecha_y_correlador (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (k : ℕ) :
@@ -312,19 +333,33 @@ theorem refinarPlaqueta_preserva_brecha_y_correlador (pc : EstadoPlaquetaContinu
   · exact defecto_plaqueta_nonneg (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne)
   · exact defecto_plaqueta_le_dos (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne)
 
-/-- Tras `n` refinamientos, el espaciado es menor o igual que el espaciado inicial `pc.espaciadoA`. -/
+/-- En un estado refinado, el acoplamiento de plaqueta reescalado con `factorComp > 0`
+    sigue acotado en `[0, 2 * acoplePlaqueta * factorComp]`. -/
+theorem refinarPlaqueta_acople_reescalado_acotado (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (factorComp : ℝ) (hCompPos : 0 < factorComp) :
+    0 ≤ acoplePlaquetaReescalado
+        (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne) factorComp ∧
+      acoplePlaquetaReescalado
+        (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne) factorComp ≤
+        2 * pc.acoplePlaqueta * factorComp := by
+  simpa [refinarPlaqueta] using
+    acoplePlaquetaReescalado_acotado_pos
+      (refinarPlaqueta pc p factorRef hFactorPos hFactorLtOne) factorComp hCompPos
+
 lemma iterarRefinamiento_espaciado_le (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion)
-    (factorRef : ℝ) (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
-    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA ≤ pc.espaciadoA := by
+    (factorRef : ℝ) (hFactorPos : 0 < factorRef) (_hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne n).espaciadoA ≤ pc.espaciadoA := by
   induction n with
   | zero => exact le_rfl
   | succ m ih =>
     have hstep :
-        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne (m + 1)).espaciadoA <
-          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m).espaciadoA :=
+        (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne (m + 1)).espaciadoA <
+          (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne m).espaciadoA :=
       (refinarPlaqueta_reduce_espaciado
-        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m) p
-        factorRef hFactorPos hFactorLtOne).2
+        (iterarRefinamiento pc p factorRef hFactorPos _hFactorLtOne m) p
+        factorRef hFactorPos _hFactorLtOne).2
     linarith
 
 noncomputable def estadoMuestra4D : EstadoYM4DTiempo where
