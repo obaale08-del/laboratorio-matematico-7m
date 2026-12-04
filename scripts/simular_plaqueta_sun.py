@@ -72,7 +72,6 @@ def gram_schmidt_columns(cols: list[list[complex]]) -> list[list[complex]]:
             v = [1.0 + 0j if idx == len(ortho) else 0j for idx in range(len(v))]
             norm = 1.0
         ortho.append([x / norm for x in v])
-    # Convierte columnas ortonormales a matriz filas
     n = len(ortho)
     return [[ortho[c][r] for c in range(n)] for r in range(n)]
 
@@ -91,8 +90,6 @@ def random_su3(rng: random.Random, ruido: float) -> list[list[complex]]:
     d = det_3x3(u)
     phase = cmath.phase(d)
     rot = cmath.exp(-1j * (phase / 3.0))
-    # Multiplicar toda la matriz por rot^3? No: si multiplicamos cada entrada por rot,
-    # det(rot * U) = rot^3 * det(U) = exp(-i*phase) * det(U) = |det(U)| = 1.
     return [[entry * rot for entry in row] for row in u]
 
 
@@ -132,7 +129,6 @@ def evaluar_grupo_sun(
         pesos = pesos_4d_en_tiempo(t, temp_t, escala_factor)
         acople_4d = acoplamiento_plaqueta_4d(pesos, beta_t, escala_factor)
 
-        # El ruido térmico crece con T(t) y se atenúa al enfriar
         ruido = min(1.2, 0.25 * temp_t)
         trazas = []
         defectos = []
@@ -149,7 +145,6 @@ def evaluar_grupo_sun(
             trazas.append(tr_p)
             defectos.append(def_p)
 
-            # Auditoría numérica de unitariedad y determinante 1
             ut_u = mat_mul(mat_dagger(u0), u0)
             dim = len(u0)
             err_u = max(
@@ -166,7 +161,6 @@ def evaluar_grupo_sun(
 
         tr_media = sum(trazas) / len(trazas)
         def_media = sum(defectos) / len(defectos)
-        # Relación efectiva comparable con acoplamiento escalar: beta_t * defecto_medio
         energia_plaqueta_ef = beta_t * def_media
 
         serie.append({
@@ -179,6 +173,7 @@ def evaluar_grupo_sun(
             "energia_plaqueta_beta_x_defecto": round(energia_plaqueta_ef, 6),
             "acople_plaqueta_4d_escalar": round(acople_4d, 6),
             "dentro_de_menos1_a_1": all(-1.0 <= x <= 1.0 for x in trazas),
+            "defecto_en_0_a_2": all(0.0 <= d <= 2.0 for d in defectos),
             "max_err_unitariedad": round(max_ortogonalidad_err, 8),
             "max_err_det1": round(max_det_err, 8),
         })
@@ -190,6 +185,7 @@ def evaluar_grupo_sun(
         "dt": dt,
         "muestras_por_paso": muestras_por_paso,
         "todos_pasos_en_menos1_a_1": all(item["dentro_de_menos1_a_1"] for item in serie),
+        "todos_defectos_en_0_a_2": all(item["defecto_en_0_a_2"] for item in serie),
         "resumen": {
             "traza_norm_inicial": serie[0]["traza_normalizada_media"],
             "traza_norm_final": serie[-1]["traza_normalizada_media"],
@@ -202,17 +198,83 @@ def evaluar_grupo_sun(
     }
 
 
+def evaluar_refinamiento_sun(
+    grupo: str,
+    escala_factor: float = PHI,
+    espaciado_inicial: float = 0.5,
+    factor_ref: float = 0.5,
+    niveles: int = 5,
+    t_objetivo: float = 4.0,
+    muestras: int = 32,
+    seed: int = 20261204,
+) -> list[dict]:
+    """Evalúa SU(N) en `t_objetivo` reduciendo el espaciado a_m = a_0 * factor_ref^m."""
+    rng = random.Random(seed)
+    gen_fn = random_su2 if grupo == "SU(2)" else random_su3
+    temp_t = temperatura_en_tiempo(t_objetivo)
+    beta_t = 1.0 / temp_t
+    pesos = pesos_4d_en_tiempo(t_objetivo, temp_t, escala_factor)
+    acople_4d = acoplamiento_plaqueta_4d(pesos, beta_t, escala_factor)
+
+    a_actual = espaciado_inicial
+    resultados = []
+    for m in range(niveles):
+        # Escala el ruido con a_actual para reflejar fluctuaciones locales refinadas
+        ruido = min(1.2, max(0.02, 0.35 * temp_t * a_actual))
+        trazas = []
+        defectos = []
+        for _ in range(muestras):
+            tr_p, def_p = traza_plaqueta_sun(
+                gen_fn(rng, ruido),
+                gen_fn(rng, ruido),
+                gen_fn(rng, ruido),
+                gen_fn(rng, ruido),
+            )
+            trazas.append(tr_p)
+            defectos.append(def_p)
+
+        tr_media = sum(trazas) / len(trazas)
+        def_media = sum(defectos) / len(defectos)
+        energia_ef = beta_t * def_media
+        resultados.append({
+            "nivel_refinamiento": m,
+            "espaciado_a": round(a_actual, 8),
+            "t": t_objetivo,
+            "temperatura_t": round(temp_t, 6),
+            "beta_t": round(beta_t, 6),
+            "traza_normalizada_media": round(tr_media, 6),
+            "defecto_plaqueta_medio": round(def_media, 6),
+            "energia_plaqueta_beta_x_defecto": round(energia_ef, 6),
+            "acople_plaqueta_4d_escalar": round(acople_4d, 6),
+            "diferencia_abs_energia_vs_acople": round(abs(energia_ef - acople_4d), 6),
+            "compatible_lean_traza_y_defecto": (
+                all(-1.0 <= x <= 1.0 for x in trazas) and all(0.0 <= d <= 2.0 for d in defectos)
+            ),
+        })
+        a_actual = a_actual * factor_ref
+
+    return resultados
+
+
 def main():
     su2_phi = evaluar_grupo_sun("SU(2)", escala_factor=PHI, seed=101)
     su3_phi = evaluar_grupo_sun("SU(3)", escala_factor=PHI, seed=202)
     su2_uno = evaluar_grupo_sun("SU(2)", escala_factor=1.0, seed=101)
     su3_uno = evaluar_grupo_sun("SU(3)", escala_factor=1.0, seed=202)
 
+    refinamientos = {
+        "SU2_phi": evaluar_refinamiento_sun("SU(2)", escala_factor=PHI, seed=101),
+        "SU3_phi": evaluar_refinamiento_sun("SU(3)", escala_factor=PHI, seed=202),
+        "SU2_escala_1": evaluar_refinamiento_sun("SU(2)", escala_factor=1.0, seed=101),
+        "SU3_escala_1": evaluar_refinamiento_sun("SU(3)", escala_factor=1.0, seed=202),
+    }
+
     salida = {
         "SU2_phi": su2_phi,
         "SU3_phi": su3_phi,
         "SU2_escala_1": su2_uno,
         "SU3_escala_1": su3_uno,
+        "refinamientos_espaciado": refinamientos,
     }
     out_path = Path("docs/plaqueta_sun_comparativa.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -220,11 +282,14 @@ def main():
 
     for nombre, rep in [("SU(2) [φ]", su2_phi), ("SU(3) [φ]", su3_phi), ("SU(2) [1.0]", su2_uno), ("SU(3) [1.0]", su3_uno)]:
         r = rep["resumen"]
+        ref_last = refinamientos[
+            {"SU(2) [φ]": "SU2_phi", "SU(3) [φ]": "SU3_phi", "SU(2) [1.0]": "SU2_escala_1", "SU(3) [1.0]": "SU3_escala_1"}[nombre]
+        ][-1]
         print(
-            f"{nombre:11s} | traza_norm(0->T): {r['traza_norm_inicial']} -> {r['traza_norm_final']} "
-            f"| defecto_final: {r['defecto_medio_final']} "
-            f"| beta*def_final: {r['energia_plaqueta_final']} vs acople_4d: {r['acople_4d_escalar_final']} "
-            f"| [-1,1]: {rep['todos_pasos_en_menos1_a_1']}"
+            f"{nombre:11s} | traza(0->T): {r['traza_norm_inicial']} -> {r['traza_norm_final']} "
+            f"| def_fin: {r['defecto_medio_final']} "
+            f"| beta*def_fin: {r['energia_plaqueta_final']} vs acople4d: {r['acople_4d_escalar_final']} "
+            f"| ref_a={ref_last['espaciado_a']}: beta*def={ref_last['energia_plaqueta_beta_x_defecto']}"
         )
     print(f"Guardado en: {out_path}")
 
