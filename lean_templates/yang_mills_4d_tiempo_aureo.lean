@@ -500,6 +500,37 @@ theorem iterarRefinamiento_comp_y_acople_espaciado_acotado (pc : EstadoPlaquetaC
   exact iterarRefinamiento_acople_comp_espaciado_acotado pc p factorRef
     hFactorPos hFactorLtOne n
 
+/-- Tras `n` refinamientos con `0 < factorRef`, el factor de compensación por espaciado
+    coincide con `(factorRef ^ n)⁻¹`. -/
+lemma iterarRefinamiento_factorCompEspaciado_eq_inv_pow (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    factorCompEspaciado pc
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) =
+      (factorRef ^ n)⁻¹ := by
+  unfold factorCompEspaciado
+  rw [iterarRefinamiento_espaciado_eq_pow]
+  have haNe : pc.espaciadoA ≠ 0 := ne_of_gt pc.hEspaciadoPos
+  calc
+    pc.espaciadoA / (pc.espaciadoA * factorRef ^ n)
+        = (pc.espaciadoA / pc.espaciadoA) / (factorRef ^ n) := by
+          rw [div_mul_eq_div_div]
+    _ = 1 / (factorRef ^ n) := by
+          rw [div_self haNe]
+    _ = (factorRef ^ n)⁻¹ := by
+          rw [one_div]
+
+/-- Expresa la cota superior por espaciado tras `n` refinamientos en términos de
+    `(factorRef ^ n)⁻¹`, evidenciando su dependencia explícita en `n` al refinar (`a_n → 0`). -/
+theorem iterarRefinamiento_cotaSuperior_eq_inv_pow (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    2 * pc.acoplePlaqueta *
+        factorCompEspaciado pc
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) =
+      2 * pc.acoplePlaqueta * (factorRef ^ n)⁻¹ := by
+  rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
