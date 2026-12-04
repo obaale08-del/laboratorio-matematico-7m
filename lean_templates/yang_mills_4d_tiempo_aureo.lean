@@ -55,6 +55,20 @@ structure EstadoPlaquetaContinuo where
   hTrazaGeNegOne : -1 ≤ trazaNormalizada
   hTrazaLeOne : trazaNormalizada ≤ 1
 
+/-- Datos de transición para avanzar un paso discreto desde `EstadoYM4DTiempo`. -/
+structure ParametrosTransicion where
+  dt : ℝ
+  tempSiguiente : ℝ
+  pesosSiguiente : Fin 4 → ℝ
+  relajacionSiguiente : ℝ
+  acopleSiguiente : ℝ
+  tasaSiguiente : ℝ
+  hDtNonneg : 0 ≤ dt
+  hTempSigPos : 0 < tempSiguiente
+  hPesosSigNonneg : ∀ i, 0 ≤ pesosSiguiente i
+  hTasaSigPos : 0 < tasaSiguiente
+  hTasaSigLtOne : tasaSiguiente < 1
+
 def brechaBruta (est : EstadoYM4DTiempo) : ℝ :=
   est.relajacionT + est.acople4D
 
@@ -64,9 +78,48 @@ noncomputable def correladorPaso (est : EstadoYM4DTiempo) (n : ℕ) : ℝ :=
 def margenBrecha (est : EstadoYM4DTiempo) : ℝ :=
   est.brecha - est.brechaMin
 
-/-- Defecto de plaqueta `1 - (1/N) Re Tr(U_μν)` en `[0, 2]`. -/
 def defectoPlaqueta (pc : EstadoPlaquetaContinuo) : ℝ :=
   1 - pc.trazaNormalizada
+
+/-- Transición de estado paso a paso preservando `brechaMin`, positividad térmica y cotas. -/
+def avanzarEstado (est : EstadoYM4DTiempo) (p : ParametrosTransicion) : EstadoYM4DTiempo where
+  tiempo := est.tiempo + p.dt
+  temperatura := p.tempSiguiente
+  temperaturaRef := est.temperaturaRef
+  pesoDim := p.pesosSiguiente
+  relajacionT := p.relajacionSiguiente
+  acople4D := p.acopleSiguiente
+  brecha := max est.brechaMin (p.relajacionSiguiente + p.acopleSiguiente)
+  brechaMin := est.brechaMin
+  tasaDecaimiento := p.tasaSiguiente
+  amplitud := est.amplitud
+  hTiempoNonneg := add_nonneg est.hTiempoNonneg p.hDtNonneg
+  hTempPos := p.hTempSigPos
+  hTempRefPos := est.hTempRefPos
+  hPesoNonneg := p.hPesosSigNonneg
+  hBrechaMinPos := est.hBrechaMinPos
+  hBrechaCota := le_max_left _ _
+  hBrechaTrunc := rfl
+  hTasaPos := p.hTasaSigPos
+  hTasaLtOne := p.hTasaSigLtOne
+  hAmplitudNonneg := est.hAmplitudNonneg
+
+/-- Iteración de `n` pasos de transición a partir de un estado inicial. -/
+def iterarEstado (est : EstadoYM4DTiempo) (p : ParametrosTransicion) : ℕ → EstadoYM4DTiempo
+  | 0 => est
+  | n + 1 => avanzarEstado (iterarEstado est p n) p
+
+/-- Transición de plaqueta que avanza su estado base y conserva espaciado, acople y traza. -/
+def avanzarPlaqueta (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) :
+    EstadoPlaquetaContinuo where
+  base := avanzarEstado pc.base p
+  espaciadoA := pc.espaciadoA
+  acoplePlaqueta := pc.acoplePlaqueta
+  trazaNormalizada := pc.trazaNormalizada
+  hEspaciadoPos := pc.hEspaciadoPos
+  hAcoplePlaquetaNonneg := pc.hAcoplePlaquetaNonneg
+  hTrazaGeNegOne := pc.hTrazaGeNegOne
+  hTrazaLeOne := pc.hTrazaLeOne
 
 lemma temperatura_positiva (est : EstadoYM4DTiempo) : 0 < est.temperatura :=
   est.hTempPos
@@ -138,22 +191,83 @@ theorem correlador_plaqueta_acotado (pc : EstadoPlaquetaContinuo) (n : ℕ) :
     0 ≤ correladorPaso pc.base n ∧ correladorPaso pc.base n ≤ pc.base.amplitud :=
   correlador_acotado_por_amplitud pc.base n
 
-/-- La traza normalizada de plaqueta queda acotada dentro del intervalo `[-1, 1]`. -/
 theorem traza_normalizada_en_rango (pc : EstadoPlaquetaContinuo) :
     -1 ≤ pc.trazaNormalizada ∧ pc.trazaNormalizada ≤ 1 :=
   ⟨pc.hTrazaGeNegOne, pc.hTrazaLeOne⟩
 
-/-- El defecto de plaqueta `1 - trazaNormalizada` es siempre no negativo (`≥ 0`). -/
 lemma defecto_plaqueta_nonneg (pc : EstadoPlaquetaContinuo) :
     0 ≤ defectoPlaqueta pc := by
   unfold defectoPlaqueta
   linarith [pc.hTrazaLeOne]
 
-/-- El defecto de plaqueta `1 - trazaNormalizada` nunca supera `2`. -/
 lemma defecto_plaqueta_le_dos (pc : EstadoPlaquetaContinuo) :
     defectoPlaqueta pc ≤ 2 := by
   unfold defectoPlaqueta
   linarith [pc.hTrazaGeNegOne]
+
+lemma avanzarEstado_preserva_brechaMin (est : EstadoYM4DTiempo) (p : ParametrosTransicion) :
+    (avanzarEstado est p).brechaMin = est.brechaMin :=
+  rfl
+
+lemma avanzarEstado_amplitud_eq (est : EstadoYM4DTiempo) (p : ParametrosTransicion) :
+    (avanzarEstado est p).amplitud = est.amplitud :=
+  rfl
+
+lemma iterarEstado_amplitud_eq (est : EstadoYM4DTiempo) (p : ParametrosTransicion) (n : ℕ) :
+    (iterarEstado est p n).amplitud = est.amplitud := by
+  induction n with
+  | zero => rfl
+  | succ k ih => simpa [iterarEstado, avanzarEstado] using ih
+
+lemma avanzarEstado_brecha_ge_min (est : EstadoYM4DTiempo) (p : ParametrosTransicion) :
+    est.brechaMin ≤ (avanzarEstado est p).brecha := by
+  unfold avanzarEstado
+  exact le_max_left _ _
+
+lemma avanzarEstado_temperatura_pos (est : EstadoYM4DTiempo) (p : ParametrosTransicion) :
+    0 < (avanzarEstado est p).temperatura :=
+  p.hTempSigPos
+
+lemma avanzarEstado_tiempo_mono (est : EstadoYM4DTiempo) (p : ParametrosTransicion) :
+    est.tiempo ≤ (avanzarEstado est p).tiempo := by
+  unfold avanzarEstado
+  exact le_add_of_nonneg_right p.hDtNonneg
+
+lemma iterarEstado_brechaMin_eq (est : EstadoYM4DTiempo) (p : ParametrosTransicion) (n : ℕ) :
+    (iterarEstado est p n).brechaMin = est.brechaMin := by
+  induction n with
+  | zero => rfl
+  | succ k ih => simpa [iterarEstado, avanzarEstado] using ih
+
+theorem iterarEstado_estabilidad_n (est : EstadoYM4DTiempo) (p : ParametrosTransicion) (n : ℕ) :
+    0 < (iterarEstado est p n).temperatura ∧ est.brechaMin ≤ (iterarEstado est p n).brecha := by
+  induction n with
+  | zero => exact ⟨est.hTempPos, est.hBrechaCota⟩
+  | succ k _ =>
+    constructor
+    · exact p.hTempSigPos
+    · simp only [iterarEstado, avanzarEstado]
+      rw [← iterarEstado_brechaMin_eq]
+      exact le_max_left _ _
+
+/-- Tras `n` iteraciones de transición, el correlador a `k` pasos sigue no negativo
+    y acotado por la amplitud inicial `est.amplitud`. -/
+theorem iterarEstado_correlador_acotado (est : EstadoYM4DTiempo) (p : ParametrosTransicion)
+    (n k : ℕ) :
+    0 ≤ correladorPaso (iterarEstado est p n) k ∧
+      correladorPaso (iterarEstado est p n) k ≤ est.amplitud := by
+  have h := correlador_acotado_por_amplitud (iterarEstado est p n) k
+  rw [iterarEstado_amplitud_eq] at h
+  exact h
+
+/-- Avanzar la plaqueta conserva la brecha mínima base y mantiene el defecto en `[0, 2]`. -/
+theorem avanzarPlaqueta_conserva_cotas (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion) :
+    pc.base.brechaMin ≤ (avanzarPlaqueta pc p).base.brecha ∧
+      0 ≤ defectoPlaqueta (avanzarPlaqueta pc p) ∧
+      defectoPlaqueta (avanzarPlaqueta pc p) ≤ 2 := by
+  refine ⟨?_, defecto_plaqueta_nonneg (avanzarPlaqueta pc p),
+    defecto_plaqueta_le_dos (avanzarPlaqueta pc p)⟩
+  exact avanzarEstado_brecha_ge_min pc.base p
 
 noncomputable def estadoMuestra4D : EstadoYM4DTiempo where
   tiempo := 0
@@ -176,6 +290,19 @@ noncomputable def estadoMuestra4D : EstadoYM4DTiempo where
   hTasaPos := by norm_num
   hTasaLtOne := by norm_num
   hAmplitudNonneg := by norm_num
+
+noncomputable def transicionMuestra4D : ParametrosTransicion where
+  dt := 1 / 4
+  tempSiguiente := 11 / 10
+  pesosSiguiente := fun _ => 1
+  relajacionSiguiente := 2 / 5
+  acopleSiguiente := 1 / 20
+  tasaSiguiente := 3 / 4
+  hDtNonneg := by norm_num
+  hTempSigPos := by norm_num
+  hPesosSigNonneg := fun _ => by norm_num
+  hTasaSigPos := by norm_num
+  hTasaSigLtOne := by norm_num
 
 noncomputable def plaquetaMuestra4D : EstadoPlaquetaContinuo where
   base := estadoMuestra4D
