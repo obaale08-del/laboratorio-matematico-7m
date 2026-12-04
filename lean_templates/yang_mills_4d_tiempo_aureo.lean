@@ -581,8 +581,9 @@ theorem iterarRefinamiento_factorCompEspaciado_exists_gt (pc : EstadoPlaquetaCon
     refine ⟨n, ?_⟩
     rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
     have hpowPos : 0 < factorRef ^ n := pow_pos hFactorPos n
-    have hltInv : (M⁻¹)⁻¹ < (factorRef ^ n)⁻¹ := inv_lt_inv₀ hpowPos hn
-    simpa [inv_inv] using hltInv
+    have hdiv : (1 : ℝ) / M⁻¹ < 1 / factorRef ^ n :=
+      one_div_lt_one_div_of_lt hpowPos hn
+    simpa [one_div] using hdiv
 
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
