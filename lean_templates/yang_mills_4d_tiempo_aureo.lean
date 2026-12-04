@@ -415,6 +415,45 @@ lemma factorCompEspaciado_pos (pcIni pcRef : EstadoPlaquetaContinuo) :
     0 < factorCompEspaciado pcIni pcRef :=
   div_pos pcIni.hEspaciadoPos pcRef.hEspaciadoPos
 
+/-- Tras `n` pasos de `iterarRefinamiento`, el espaciado escala exactamente como
+    `pc.espaciadoA * factorRef ^ n`. -/
+lemma iterarRefinamiento_espaciado_eq_pow (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA =
+      pc.espaciadoA * (factorRef ^ n) := by
+  induction n with
+  | zero => simp [iterarRefinamiento]
+  | succ m ih =>
+    simp only [iterarRefinamiento, refinarPlaqueta, ih, pow_succ, mul_assoc]
+
+/-- Con `0 < factorRef` y `factorRef < 1`, el factor de compensación por espaciado tras `n`
+    refinamientos satisface `1 ≤ factorCompEspaciado pc (iterarRefinamiento ... n)`. -/
+theorem iterarRefinamiento_factorCompEspaciado_ge_one (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    1 ≤ factorCompEspaciado pc
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) := by
+  unfold factorCompEspaciado
+  have hle :
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA ≤
+        pc.espaciadoA := by
+    induction n with
+    | zero => exact le_rfl
+    | succ m ih =>
+      have hstep :
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne (m + 1)).espaciadoA <
+            (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m).espaciadoA :=
+        (refinarPlaqueta_reduce_espaciado
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne m) p
+          factorRef hFactorPos hFactorLtOne).2
+      linarith
+  have hpos :
+      0 < (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA := by
+    rw [iterarRefinamiento_espaciado_eq_pow]
+    exact mul_pos pc.hEspaciadoPos (pow_pos hFactorPos n)
+  exact (one_le_div hpos).mpr hle
+
 /-- Acota `acoplePlaquetaReescalado` usando `factorCompEspaciado pcIni pcRef` sin `sorry`. -/
 theorem acoplePlaquetaReescalado_espaciado_acotado (pcIni pcRef : EstadoPlaquetaContinuo) :
     0 ≤ acoplePlaquetaReescalado pcRef (factorCompEspaciado pcIni pcRef) ∧
