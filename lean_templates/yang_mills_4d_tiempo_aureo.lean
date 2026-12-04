@@ -44,13 +44,16 @@ structure EstadoYM4DTiempo where
   hTasaLtOne : tasaDecaimiento < 1
   hAmplitudNonneg : 0 ≤ amplitud
 
-/-- Extensión de plaqueta y paso de discretización `a > 0` para analizar refinamiento. -/
+/-- Extensión de plaqueta y paso de discretización `a > 0` con traza normalizada en `[-1, 1]`. -/
 structure EstadoPlaquetaContinuo where
   base : EstadoYM4DTiempo
   espaciadoA : ℝ
   acoplePlaqueta : ℝ
+  trazaNormalizada : ℝ
   hEspaciadoPos : 0 < espaciadoA
   hAcoplePlaquetaNonneg : 0 ≤ acoplePlaqueta
+  hTrazaGeNegOne : -1 ≤ trazaNormalizada
+  hTrazaLeOne : trazaNormalizada ≤ 1
 
 def brechaBruta (est : EstadoYM4DTiempo) : ℝ :=
   est.relajacionT + est.acople4D
@@ -60,6 +63,10 @@ noncomputable def correladorPaso (est : EstadoYM4DTiempo) (n : ℕ) : ℝ :=
 
 def margenBrecha (est : EstadoYM4DTiempo) : ℝ :=
   est.brecha - est.brechaMin
+
+/-- Defecto de plaqueta `1 - (1/N) Re Tr(U_μν)` en `[0, 2]`. -/
+def defectoPlaqueta (pc : EstadoPlaquetaContinuo) : ℝ :=
+  1 - pc.trazaNormalizada
 
 lemma temperatura_positiva (est : EstadoYM4DTiempo) : 0 < est.temperatura :=
   est.hTempPos
@@ -123,17 +130,30 @@ lemma correlador_paso_mono_estado (e1 e2 : EstadoYM4DTiempo) (n : ℕ)
     pow_le_pow_left₀ (le_of_lt e1.hTasaPos) hr n
   exact mul_le_mul hAmp hpow (pow_nonneg (le_of_lt e1.hTasaPos) n) e2.hAmplitudNonneg
 
-/-- La suma de brecha base y acoplamiento de plaqueta no negativo acota inferiormente
-    a la brecha base. -/
 lemma brecha_base_le_con_plaqueta (pc : EstadoPlaquetaContinuo) :
     pc.base.brecha ≤ pc.base.brecha + pc.acoplePlaqueta :=
   le_add_of_nonneg_right pc.hAcoplePlaquetaNonneg
 
-/-- En cualquier refinamiento `n` con espaciado `a > 0`, el correlador de la base sigue
-    acotado entre `0` y `amplitud`. -/
 theorem correlador_plaqueta_acotado (pc : EstadoPlaquetaContinuo) (n : ℕ) :
     0 ≤ correladorPaso pc.base n ∧ correladorPaso pc.base n ≤ pc.base.amplitud :=
   correlador_acotado_por_amplitud pc.base n
+
+/-- La traza normalizada de plaqueta queda acotada dentro del intervalo `[-1, 1]`. -/
+theorem traza_normalizada_en_rango (pc : EstadoPlaquetaContinuo) :
+    -1 ≤ pc.trazaNormalizada ∧ pc.trazaNormalizada ≤ 1 :=
+  ⟨pc.hTrazaGeNegOne, pc.hTrazaLeOne⟩
+
+/-- El defecto de plaqueta `1 - trazaNormalizada` es siempre no negativo (`≥ 0`). -/
+lemma defecto_plaqueta_nonneg (pc : EstadoPlaquetaContinuo) :
+    0 ≤ defectoPlaqueta pc := by
+  unfold defectoPlaqueta
+  linarith [pc.hTrazaLeOne]
+
+/-- El defecto de plaqueta `1 - trazaNormalizada` nunca supera `2`. -/
+lemma defecto_plaqueta_le_dos (pc : EstadoPlaquetaContinuo) :
+    defectoPlaqueta pc ≤ 2 := by
+  unfold defectoPlaqueta
+  linarith [pc.hTrazaGeNegOne]
 
 noncomputable def estadoMuestra4D : EstadoYM4DTiempo where
   tiempo := 0
@@ -161,7 +181,10 @@ noncomputable def plaquetaMuestra4D : EstadoPlaquetaContinuo where
   base := estadoMuestra4D
   espaciadoA := 1 / 4
   acoplePlaqueta := 1 / 2
+  trazaNormalizada := 1 / 2
   hEspaciadoPos := by norm_num
   hAcoplePlaquetaNonneg := by norm_num
+  hTrazaGeNegOne := by norm_num
+  hTrazaLeOne := by norm_num
 
 end PetruskaFenix.YM4D
