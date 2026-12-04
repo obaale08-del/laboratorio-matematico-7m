@@ -63,6 +63,31 @@ theorem shifted_bound_factorization (m : SpectralClusterModel) (d1 k : ℕ) :
     m.C * m.r ^ (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k := by
   rw [pow_add, ← mul_assoc]
 
+theorem bound_shifted_le_eps_of_le_one (m : SpectralClusterModel)
+    (d1 k : ℕ) {eps : ℝ}
+    (hbound_eps : m.C * m.r ^ d1 ≤ eps) (hr_le_one : m.r ≤ 1) :
+    m.C * m.r ^ (d1 + k) ≤ eps := by
+  have hpow_nonneg : 0 ≤ m.r ^ k := pow_nonneg (r_nonneg m) k
+  have hrk_le_one : m.r ^ k ≤ 1 := pow_le_one₀ (r_nonneg m) hr_le_one
+  have hbase_nonneg : 0 ≤ m.C * m.r ^ d1 :=
+    mul_nonneg m.hC_nonneg (pow_nonneg (r_nonneg m) d1)
+  have hmul_le_base : m.C * m.r ^ d1 * m.r ^ k ≤ m.C * m.r ^ d1 := by
+    calc
+      m.C * m.r ^ d1 * m.r ^ k
+          ≤ m.C * m.r ^ d1 * 1 := mul_le_mul_of_nonneg_left hrk_le_one hbase_nonneg
+      _ = m.C * m.r ^ d1 := mul_one _
+  exact le_trans
+    (le_trans (shifted_bound_factorization m d1 k) hmul_le_base)
+    hbound_eps
+
+theorem corrAt_shifted_le_eps_of_le_one (m : SpectralClusterModel)
+    (d1 k : ℕ) {eps : ℝ}
+    (hbound_eps : m.C * m.r ^ d1 ≤ eps) (hr_le_one : m.r ≤ 1) :
+    m.corrAt (d1 + k) ≤ eps :=
+  le_trans
+    (corrAt_le_bound m (d1 + k))
+    (bound_shifted_le_eps_of_le_one m d1 k hbound_eps hr_le_one)
+
 theorem corrAt_shifted_by_factor (m : SpectralClusterModel) (d1 k : ℕ) :
     m.corrAt (d1 + k) ≤ m.C * m.r ^ d1 * m.r ^ k :=
   le_trans (corrAt_le_bound m (d1 + k)) (shifted_bound_factorization m d1 k)
@@ -87,6 +112,14 @@ theorem exp_decay_rate_monotone_in_gap {a Δ1 Δ2 : ℝ}
   apply Real.exp_le_exp.mpr
   apply neg_le_neg
   exact mul_le_mul_of_nonneg_left hΔ (le_of_lt ha_pos)
+
+theorem exp_bound_monotone_in_gap {a C Δ1 Δ2 : ℝ} (d : ℕ)
+    (ha_pos : 0 < a) (hC_nonneg : 0 ≤ C) (hΔ : Δ1 ≤ Δ2) :
+    C * Real.exp (-(a * Δ2)) ^ d ≤ C * Real.exp (-(a * Δ1)) ^ d := by
+  have hr_nonneg : 0 ≤ Real.exp (-(a * Δ2)) := le_of_lt (Real.exp_pos _)
+  have hr_le : Real.exp (-(a * Δ2)) ≤ Real.exp (-(a * Δ1)) :=
+    exp_decay_rate_monotone_in_gap ha_pos hΔ
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr_nonneg hr_le d) hC_nonneg
 
 noncomputable def sampleModel : SpectralClusterModel where
   a := 1 / 2
