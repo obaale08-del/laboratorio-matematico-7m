@@ -655,6 +655,26 @@ theorem compensacion_geometrica_factorCompEspaciado (pc : EstadoPlaquetaContinuo
   intro k
   exact cota_por_decaimiento_geometrico factorRef hFactorPos c C hDec k
 
+/-- Si un acoplamiento o defecto efectivo `c n` decae como `C * factorRef ^ (k * n)`
+    con `1 ≤ k`, `0 ≤ C` y `0 < factorRef < 1`, entonces domina a `C * factorRef ^ n`
+    y mantiene `c n * factorCompEspaciado` acotado uniformemente por `C`. -/
+theorem compensacion_potencia_superior (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (c : ℕ → ℝ) (C : ℝ) (hCPos : 0 ≤ C) (k : ℕ) (hk : 1 ≤ k)
+    (hDecPow : ∀ n : ℕ, c n ≤ C * factorRef ^ (k * n)) (n : ℕ) :
+    c n * factorCompEspaciado pc
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ≤ C := by
+  apply compensacion_geometrica_factorCompEspaciado pc p factorRef hFactorPos hFactorLtOne c C
+  intro m
+  have hkm : m ≤ k * m := by
+    nlinarith
+  have hpowLe : factorRef ^ (k * m) ≤ factorRef ^ m :=
+    pow_le_pow_of_le_one (le_of_lt hFactorPos) (le_of_lt hFactorLtOne) hkm
+  have hmulLe : C * factorRef ^ (k * m) ≤ C * factorRef ^ m :=
+    mul_le_mul_of_nonneg_left hpowLe hCPos
+  exact le_trans (hDecPow m) hmulLe
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
