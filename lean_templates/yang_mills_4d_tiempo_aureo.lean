@@ -585,6 +585,30 @@ theorem iterarRefinamiento_factorCompEspaciado_exists_gt (pc : EstadoPlaquetaCon
       one_div_lt_one_div_of_lt hpowPos hn
     simpa [one_div] using hdiv
 
+/-- Con `0 < pc.acoplePlaqueta`, `0 < factorRef` y `factorRef < 1`, para toda cota real `M`
+    existe un número de refinamientos `n` a partir del cual la cota superior por espaciado
+    `2 * pc.acoplePlaqueta * factorCompEspaciado` supera a `M`. -/
+theorem iterarRefinamiento_cotaSuperior_exists_gt (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hAcoplePos : 0 < pc.acoplePlaqueta)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (M : ℝ) :
+    ∃ n : ℕ, M <
+      2 * pc.acoplePlaqueta *
+        factorCompEspaciado pc
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) := by
+  have hDosAcoplePos : 0 < 2 * pc.acoplePlaqueta := by linarith
+  obtain ⟨n, hn⟩ := iterarRefinamiento_factorCompEspaciado_exists_gt
+    pc p factorRef hFactorPos hFactorLtOne (M / (2 * pc.acoplePlaqueta))
+  refine ⟨n, ?_⟩
+  have hmul : 2 * pc.acoplePlaqueta * (M / (2 * pc.acoplePlaqueta)) <
+      2 * pc.acoplePlaqueta *
+        factorCompEspaciado pc
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) :=
+    mul_lt_mul_of_pos_left hn hDosAcoplePos
+  have hdiv : 2 * pc.acoplePlaqueta * (M / (2 * pc.acoplePlaqueta)) = M := by
+    field_simp [ne_of_gt hDosAcoplePos]
+  linarith
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
