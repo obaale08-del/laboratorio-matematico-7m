@@ -609,6 +609,38 @@ theorem iterarRefinamiento_cotaSuperior_exists_gt (pc : EstadoPlaquetaContinuo)
     field_simp [ne_of_gt hDosAcoplePos]
   linarith
 
+/-- Condición abstracta de compensación asintótica: si un acoplamiento o defecto efectivo `c n`
+    multiplicado por `(factorRef ^ n)⁻¹` permanece acotado uniformemente por `C` para todo `n`,
+    entonces `c n * factorCompEspaciado` no crece sin cota al refinar. -/
+theorem compensacion_asintotica_acotada (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (c : ℕ → ℝ) (C : ℝ)
+    (hComp : ∀ n : ℕ, c n * (factorRef ^ n)⁻¹ ≤ C) (n : ℕ) :
+    c n * factorCompEspaciado pc
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ≤ C := by
+  rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
+  exact hComp n
+
+/-- Condición suficiente de decaimiento geométrico (`c n ≤ C * factorRef ^ n` con `0 ≤ C`
+    y `0 < factorRef`) que cancela el crecimiento `(factorRef ^ n)⁻¹` para todo `n`. -/
+lemma cota_por_decaimiento_geometrico (factorRef : ℝ) (hFactorPos : 0 < factorRef)
+    (c : ℕ → ℝ) (C : ℝ)
+    (hDec : ∀ n : ℕ, c n ≤ C * factorRef ^ n) (n : ℕ) :
+    c n * (factorRef ^ n)⁻¹ ≤ C := by
+  have hpowPos : 0 < factorRef ^ n := pow_pos hFactorPos n
+  have hinvNonneg : 0 ≤ (factorRef ^ n)⁻¹ := inv_nonneg.mpr (le_of_lt hpowPos)
+  have hmul : c n * (factorRef ^ n)⁻¹ ≤ (C * factorRef ^ n) * (factorRef ^ n)⁻¹ :=
+    mul_le_mul_of_nonneg_right (hDec n) hinvNonneg
+  have hpowNe : factorRef ^ n ≠ 0 := ne_of_gt hpowPos
+  have hcancel : (C * factorRef ^ n) * (factorRef ^ n)⁻¹ = C := by
+    calc
+      (C * factorRef ^ n) * (factorRef ^ n)⁻¹
+          = C * (factorRef ^ n * (factorRef ^ n)⁻¹) := mul_assoc C _ _
+      _ = C * 1 := by rw [mul_inv_cancel₀ hpowNe]
+      _ = C := mul_one C
+  linarith
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
