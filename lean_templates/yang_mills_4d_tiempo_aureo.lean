@@ -373,6 +373,66 @@ theorem iterarRefinamiento_acople_reescalado_acotado (pc : EstadoPlaquetaContinu
   rw [iterarRefinamiento_acoplePlaqueta_eq] at h
   exact h
 
+/-- `iterarRefinamiento` conserva exactamente el valor de `brechaMin` de la base inicial. -/
+lemma iterarRefinamiento_brechaMin_eq (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base.brechaMin =
+      pc.base.brechaMin := by
+  induction n with
+  | zero => rfl
+  | succ m ih => simpa [iterarRefinamiento, refinarPlaqueta, avanzarEstado] using ih
+
+/-- Tras `n` pasos de `iterarRefinamiento`, la brecha del estado base sigue acotada por abajo
+    por `pc.base.brechaMin`. -/
+theorem iterarRefinamiento_preserva_brechaMin (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    pc.base.brechaMin ≤
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base.brecha := by
+  induction n with
+  | zero => exact pc.base.hBrechaCota
+  | succ m _ =>
+    simp only [iterarRefinamiento, refinarPlaqueta, avanzarEstado]
+    rw [← iterarRefinamiento_brechaMin_eq pc p factorRef hFactorPos hFactorLtOne m]
+    exact le_max_left _ _
+
+lemma iterarRefinamiento_amplitud_eq (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base.amplitud =
+      pc.base.amplitud := by
+  induction n with
+  | zero => rfl
+  | succ m ih => simpa [iterarRefinamiento, refinarPlaqueta, avanzarEstado] using ih
+
+/-- Teorema conjunto tras `n` pasos de `iterarRefinamiento`: preserva la cota inferior
+    de `brechaMin`, acota `correladorPaso` en `[0, pc.base.amplitud]` y acota
+    `acoplePlaquetaReescalado` en `[0, 2 * pc.acoplePlaqueta * factorComp]`. -/
+theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (factorComp : ℝ) (hCompPos : 0 < factorComp) (n k : ℕ) :
+    pc.base.brechaMin ≤
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base.brecha ∧
+      (0 ≤ correladorPaso
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base k ∧
+        correladorPaso
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base k ≤
+          pc.base.amplitud) ∧
+      (0 ≤ acoplePlaquetaReescalado
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) factorComp ∧
+        acoplePlaquetaReescalado
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) factorComp ≤
+          2 * pc.acoplePlaqueta * factorComp) := by
+  refine ⟨iterarRefinamiento_preserva_brechaMin pc p factorRef hFactorPos hFactorLtOne n, ?_, ?_⟩
+  · have hcorr := correlador_acotado_por_amplitud
+      (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).base k
+    rw [iterarRefinamiento_amplitud_eq] at hcorr
+    exact hcorr
+  · exact iterarRefinamiento_acople_reescalado_acotado pc p factorRef
+      hFactorPos hFactorLtOne factorComp hCompPos n
+
 lemma iterarRefinamiento_espaciado_le (pc : EstadoPlaquetaContinuo) (p : ParametrosTransicion)
     (factorRef : ℝ) (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
     (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n).espaciadoA ≤ pc.espaciadoA := by
