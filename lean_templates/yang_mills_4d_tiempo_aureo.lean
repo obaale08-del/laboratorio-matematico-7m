@@ -561,6 +561,29 @@ theorem iterarRefinamiento_factorCompEspaciado_strictMono (pc : EstadoPlaquetaCo
   strictMono_nat_of_lt_succ
     (iterarRefinamiento_factorCompEspaciado_lt_succ pc p factorRef hFactorPos hFactorLtOne)
 
+/-- Con `0 < factorRef` y `factorRef < 1`, para toda cota real `M` existe un número
+    de refinamientos `n` a partir del cual `factorCompEspaciado` supera a `M`
+    (evidenciando el crecimiento no acotado al refinar `a_n → 0`). -/
+theorem iterarRefinamiento_factorCompEspaciado_exists_gt (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (M : ℝ) :
+    ∃ n : ℕ, M <
+      factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) := by
+  by_cases hM : M ≤ 0
+  · refine ⟨0, ?_⟩
+    rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
+    simp only [pow_zero, inv_one]
+    linarith
+  · push_neg at hM
+    have hMinvPos : 0 < M⁻¹ := inv_pos.mpr hM
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hMinvPos hFactorLtOne
+    refine ⟨n, ?_⟩
+    rw [iterarRefinamiento_factorCompEspaciado_eq_inv_pow]
+    have hpowPos : 0 < factorRef ^ n := pow_pos hFactorPos n
+    have hltInv : (M⁻¹)⁻¹ < (factorRef ^ n)⁻¹ := inv_lt_inv₀ hpowPos hn
+    simpa [inv_inv] using hltInv
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
