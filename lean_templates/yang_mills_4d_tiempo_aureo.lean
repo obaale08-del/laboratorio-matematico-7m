@@ -480,6 +480,26 @@ theorem iterarRefinamiento_acople_comp_espaciado_acotado (pc : EstadoPlaquetaCon
   rw [iterarRefinamiento_acoplePlaqueta_eq] at h
   exact h
 
+/-- Combina la cota inferior `1 ≤ factorCompEspaciado` tras `n` refinamientos con el
+    rango `[0, 2 * pc.acoplePlaqueta * factorCompEspaciado ...]` de `acoplePlaquetaReescalado`. -/
+theorem iterarRefinamiento_comp_y_acople_espaciado_acotado (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    1 ≤ factorCompEspaciado pc
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) ∧
+      (0 ≤ acoplePlaquetaReescalado
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)
+          (factorCompEspaciado pc (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)) ∧
+        acoplePlaquetaReescalado
+          (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)
+          (factorCompEspaciado pc (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)) ≤
+          2 * pc.acoplePlaqueta *
+            factorCompEspaciado pc (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)) := by
+  refine ⟨iterarRefinamiento_factorCompEspaciado_ge_one pc p factorRef
+    hFactorPos hFactorLtOne n, ?_⟩
+  exact iterarRefinamiento_acople_comp_espaciado_acotado pc p factorRef
+    hFactorPos hFactorLtOne n
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
