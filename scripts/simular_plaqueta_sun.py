@@ -203,12 +203,14 @@ def evaluar_refinamiento_sun(
     escala_factor: float = PHI,
     espaciado_inicial: float = 0.5,
     factor_ref: float = 0.5,
+    alpha_ref: float = 1.0,
     niveles: int = 5,
     t_objetivo: float = 4.0,
     muestras: int = 32,
     seed: int = 20261204,
 ) -> list[dict]:
-    """Evalúa SU(N) en `t_objetivo` reduciendo el espaciado a_m = a_0 * factor_ref^m."""
+    """Evalúa SU(N) en `t_objetivo` reduciendo el espaciado a_m = a_0 * factor_ref^m
+    y reescalando el acoplamiento de plaqueta por (a_0 / a_m)^alpha_ref."""
     rng = random.Random(seed)
     gen_fn = random_su2 if grupo == "SU(2)" else random_su3
     temp_t = temperatura_en_tiempo(t_objetivo)
@@ -219,7 +221,6 @@ def evaluar_refinamiento_sun(
     a_actual = espaciado_inicial
     resultados = []
     for m in range(niveles):
-        # Escala el ruido con a_actual para reflejar fluctuaciones locales refinadas
         ruido = min(1.2, max(0.02, 0.35 * temp_t * a_actual))
         trazas = []
         defectos = []
@@ -236,17 +237,23 @@ def evaluar_refinamiento_sun(
         tr_media = sum(trazas) / len(trazas)
         def_media = sum(defectos) / len(defectos)
         energia_ef = beta_t * def_media
+        factor_comp = (espaciado_inicial / a_actual) ** alpha_ref
+        acople_reescalado = energia_ef * factor_comp
+
         resultados.append({
             "nivel_refinamiento": m,
             "espaciado_a": round(a_actual, 8),
+            "factor_compensacion_a": round(factor_comp, 6),
             "t": t_objetivo,
             "temperatura_t": round(temp_t, 6),
             "beta_t": round(beta_t, 6),
             "traza_normalizada_media": round(tr_media, 6),
             "defecto_plaqueta_medio": round(def_media, 6),
             "energia_plaqueta_beta_x_defecto": round(energia_ef, 6),
+            "acople_plaqueta_reescalado": round(acople_reescalado, 6),
             "acople_plaqueta_4d_escalar": round(acople_4d, 6),
             "diferencia_abs_energia_vs_acople": round(abs(energia_ef - acople_4d), 6),
+            "diferencia_reescalado_vs_acople4d": round(abs(acople_reescalado - acople_4d), 6),
             "compatible_lean_traza_y_defecto": (
                 all(-1.0 <= x <= 1.0 for x in trazas) and all(0.0 <= d <= 2.0 for d in defectos)
             ),
@@ -263,10 +270,10 @@ def main():
     su3_uno = evaluar_grupo_sun("SU(3)", escala_factor=1.0, seed=202)
 
     refinamientos = {
-        "SU2_phi": evaluar_refinamiento_sun("SU(2)", escala_factor=PHI, seed=101),
-        "SU3_phi": evaluar_refinamiento_sun("SU(3)", escala_factor=PHI, seed=202),
-        "SU2_escala_1": evaluar_refinamiento_sun("SU(2)", escala_factor=1.0, seed=101),
-        "SU3_escala_1": evaluar_refinamiento_sun("SU(3)", escala_factor=1.0, seed=202),
+        "SU2_phi": evaluar_refinamiento_sun("SU(2)", escala_factor=PHI, alpha_ref=1.0, seed=101),
+        "SU3_phi": evaluar_refinamiento_sun("SU(3)", escala_factor=PHI, alpha_ref=1.0, seed=202),
+        "SU2_escala_1": evaluar_refinamiento_sun("SU(2)", escala_factor=1.0, alpha_ref=1.0, seed=101),
+        "SU3_escala_1": evaluar_refinamiento_sun("SU(3)", escala_factor=1.0, alpha_ref=1.0, seed=202),
     }
 
     salida = {
@@ -286,10 +293,9 @@ def main():
             {"SU(2) [φ]": "SU2_phi", "SU(3) [φ]": "SU3_phi", "SU(2) [1.0]": "SU2_escala_1", "SU(3) [1.0]": "SU3_escala_1"}[nombre]
         ][-1]
         print(
-            f"{nombre:11s} | traza(0->T): {r['traza_norm_inicial']} -> {r['traza_norm_final']} "
-            f"| def_fin: {r['defecto_medio_final']} "
+            f"{nombre:11s} | def_fin: {r['defecto_medio_final']} "
             f"| beta*def_fin: {r['energia_plaqueta_final']} vs acople4d: {r['acople_4d_escalar_final']} "
-            f"| ref_a={ref_last['espaciado_a']}: beta*def={ref_last['energia_plaqueta_beta_x_defecto']}"
+            f"| ref_a={ref_last['espaciado_a']}: sin_comp={ref_last['energia_plaqueta_beta_x_defecto']} -> reescalado(a=1)={ref_last['acople_plaqueta_reescalado']}"
         )
     print(f"Guardado en: {out_path}")
 
