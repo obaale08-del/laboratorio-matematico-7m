@@ -406,9 +406,41 @@ lemma iterarRefinamiento_amplitud_eq (pc : EstadoPlaquetaContinuo)
   | zero => rfl
   | succ m ih => simpa [iterarRefinamiento, refinarPlaqueta, avanzarEstado] using ih
 
-/-- Teorema conjunto tras `n` pasos de `iterarRefinamiento`: preserva la cota inferior
-    de `brechaMin`, acota `correladorPaso` en `[0, pc.base.amplitud]` y acota
-    `acoplePlaquetaReescalado` en `[0, 2 * pc.acoplePlaqueta * factorComp]`. -/
+/-- Factor de compensación de espaciado `a_inicial / a_refinado`, positivo cuando ambos
+    espaciados son positivos. -/
+noncomputable def factorCompEspaciado (pcIni pcRef : EstadoPlaquetaContinuo) : ℝ :=
+  pcIni.espaciadoA / pcRef.espaciadoA
+
+lemma factorCompEspaciado_pos (pcIni pcRef : EstadoPlaquetaContinuo) :
+    0 < factorCompEspaciado pcIni pcRef :=
+  div_pos pcIni.hEspaciadoPos pcRef.hEspaciadoPos
+
+/-- Acota `acoplePlaquetaReescalado` usando `factorCompEspaciado pcIni pcRef` sin `sorry`. -/
+theorem acoplePlaquetaReescalado_espaciado_acotado (pcIni pcRef : EstadoPlaquetaContinuo) :
+    0 ≤ acoplePlaquetaReescalado pcRef (factorCompEspaciado pcIni pcRef) ∧
+      acoplePlaquetaReescalado pcRef (factorCompEspaciado pcIni pcRef) ≤
+        2 * pcRef.acoplePlaqueta * factorCompEspaciado pcIni pcRef :=
+  acoplePlaquetaReescalado_acotado_pos pcRef (factorCompEspaciado pcIni pcRef)
+    (factorCompEspaciado_pos pcIni pcRef)
+
+/-- Acota `acoplePlaquetaReescalado` tras `n` refinamientos usando el cociente de espaciados
+    `pc.espaciadoA / (iterarRefinamiento ... n).espaciadoA` como factor de compensación. -/
+theorem iterarRefinamiento_acople_comp_espaciado_acotado (pc : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1) (n : ℕ) :
+    0 ≤ acoplePlaquetaReescalado
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)
+        (factorCompEspaciado pc (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)) ∧
+      acoplePlaquetaReescalado
+        (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)
+        (factorCompEspaciado pc (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n)) ≤
+        2 * pc.acoplePlaqueta *
+          factorCompEspaciado pc (iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n) := by
+  let pcN := iterarRefinamiento pc p factorRef hFactorPos hFactorLtOne n
+  have h := acoplePlaquetaReescalado_espaciado_acotado pc pcN
+  rw [iterarRefinamiento_acoplePlaqueta_eq] at h
+  exact h
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
