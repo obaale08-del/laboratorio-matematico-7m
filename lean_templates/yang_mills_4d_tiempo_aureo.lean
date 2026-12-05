@@ -729,6 +729,42 @@ theorem compensacion_acoplePlaquetaReescalado (pc pcBase : EstadoPlaquetaContinu
   exact compensacion_resumen_condiciones pcBase p factorRef hFactorPos hFactorLtOne
     (secuenciaAcopleReescalado pc factorEnPaso) C hCPos k hk hComp hDec hDecPow n
 
+/-- Formaliza la comparación de cotas uniformes entre dos trayectorias reescaladas
+    (por ejemplo `SU(2)` y `SU(3)`): si `0 ≤ CSu2 ≤ CSu3` y cada trayectoria satisface
+    las condiciones de compensación con su respectiva cota, ambas permanecen acotadas
+    uniformemente bajo `factorCompEspaciado` (y `SU(3)` queda también acotado por `CSu3`). -/
+theorem compensacion_comparativa_su2_su3 (pc2 pc3 pcBase : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (factSU2 factSU3 : ℕ → ℝ)
+    (CSu2 CSu3 : ℝ) (hCSu2Pos : 0 ≤ CSu2) (hCSuLe : CSu2 ≤ CSu3)
+    (k : ℕ) (hk : 1 ≤ k)
+    (hComp2 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc2 factSU2 m * (factorRef ^ m)⁻¹ ≤ CSu2)
+    (hDec2 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc2 factSU2 m ≤ CSu2 * factorRef ^ m)
+    (hDecPow2 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc2 factSU2 m ≤ CSu2 * factorRef ^ (k * m))
+    (hComp3 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc3 factSU3 m * (factorRef ^ m)⁻¹ ≤ CSu3)
+    (hDec3 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc3 factSU3 m ≤ CSu3 * factorRef ^ m)
+    (hDecPow3 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc3 factSU3 m ≤ CSu3 * factorRef ^ (k * m))
+    (n : ℕ) :
+    (secuenciaAcopleReescalado pc2 factSU2 n *
+        factorCompEspaciado pcBase
+          (iterarRefinamiento pcBase p factorRef hFactorPos hFactorLtOne n) ≤ CSu2) ∧
+    (secuenciaAcopleReescalado pc3 factSU3 n *
+        factorCompEspaciado pcBase
+          (iterarRefinamiento pcBase p factorRef hFactorPos hFactorLtOne n) ≤ CSu3) := by
+  have hCSu3Pos : 0 ≤ CSu3 := le_trans hCSu2Pos hCSuLe
+  refine ⟨?_, ?_⟩
+  · exact (compensacion_acoplePlaquetaReescalado pc2 pcBase p factorRef
+      hFactorPos hFactorLtOne factSU2 CSu2 hCSu2Pos k hk hComp2 hDec2 hDecPow2 n).1
+  · exact (compensacion_acoplePlaquetaReescalado pc3 pcBase p factorRef
+      hFactorPos hFactorLtOne factSU3 CSu3 hCSu3Pos k hk hComp3 hDec3 hDecPow3 n).1
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
