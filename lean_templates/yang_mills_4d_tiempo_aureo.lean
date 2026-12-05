@@ -765,6 +765,97 @@ theorem compensacion_comparativa_su2_su3 (pc2 pc3 pcBase : EstadoPlaquetaContinu
   · exact (compensacion_acoplePlaquetaReescalado pc3 pcBase p factorRef
       hFactorPos hFactorLtOne factSU3 CSu3 hCSu3Pos k hk hComp3 hDec3 hDecPow3 n).1
 
+/-- Instancia concreta de `compensacion_comparativa_su2_su3` con estado explícito `pc0`,
+    `transicionMuestra4D`, `factorRef = 1 / 2`, `k = 1`, `CSu2 = 1 / 4` y `CSu3 = 1 / 2`,
+    mostrando dos cotas uniformes ordenadas (`0 ≤ CSu2 ≤ CSu3`) sin `sorry`. -/
+theorem ejemplo_cotas_uniformes_su2_su3 (n : ℕ) :
+    let pc0 : EstadoPlaquetaContinuo :=
+      { base := estadoMuestra4D
+        espaciadoA := 1 / 4
+        acoplePlaqueta := 1 / 2
+        trazaNormalizada := 1 / 2
+        hEspaciadoPos := by norm_num
+        hAcoplePlaquetaNonneg := by norm_num
+        hTrazaGeNegOne := by norm_num
+        hTrazaLeOne := by norm_num }
+    (secuenciaAcopleReescalado pc0 (fun m => (1 / 2 : ℝ) ^ m) n *
+        factorCompEspaciado pc0
+          (iterarRefinamiento pc0 transicionMuestra4D (1 / 2 : ℝ)
+            (by norm_num) (by norm_num) n) ≤ (1 / 4 : ℝ)) ∧
+    (secuenciaAcopleReescalado pc0 (fun m => (1 / 2 : ℝ) ^ m) n *
+        factorCompEspaciado pc0
+          (iterarRefinamiento pc0 transicionMuestra4D (1 / 2 : ℝ)
+            (by norm_num) (by norm_num) n) ≤ (1 / 2 : ℝ)) := by
+  dsimp only
+  let pc0 : EstadoPlaquetaContinuo :=
+    { base := estadoMuestra4D
+      espaciadoA := 1 / 4
+      acoplePlaqueta := 1 / 2
+      trazaNormalizada := 1 / 2
+      hEspaciadoPos := by norm_num
+      hAcoplePlaquetaNonneg := by norm_num
+      hTrazaGeNegOne := by norm_num
+      hTrazaLeOne := by norm_num }
+  have hval : pc0.acoplePlaqueta * (1 - pc0.trazaNormalizada) = (1 / 4 : ℝ) := by
+    norm_num [pc0]
+  have hComp : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m *
+        ((1 / 2 : ℝ) ^ m)⁻¹ ≤ (1 / 4 : ℝ) := by
+    intro m
+    have hpow_pos : (0 : ℝ) < (1 / 2 : ℝ) ^ m := by positivity
+    have hpow_ne : ((1 / 2 : ℝ) ^ m) ≠ 0 := ne_of_gt hpow_pos
+    have hmul : ((1 / 2 : ℝ) ^ m) * ((1 / 2 : ℝ) ^ m)⁻¹ = 1 :=
+      mul_inv_cancel₀ hpow_ne
+    calc
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m *
+          ((1 / 2 : ℝ) ^ m)⁻¹
+        = (pc0.acoplePlaqueta * (1 - pc0.trazaNormalizada)) *
+            (((1 / 2 : ℝ) ^ m) * ((1 / 2 : ℝ) ^ m)⁻¹) := by
+          simp [secuenciaAcopleReescalado, acoplePlaquetaReescalado, defectoPlaqueta,
+            mul_assoc, mul_left_comm]
+      _ = (1 / 4 : ℝ) * 1 := by
+          rw [hval, hmul]
+      _ ≤ (1 / 4 : ℝ) := by
+          norm_num
+  have hDec : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m ≤
+        (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ m := by
+    intro m
+    calc
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m
+        = (pc0.acoplePlaqueta * (1 - pc0.trazaNormalizada)) * (1 / 2 : ℝ) ^ m := by
+          simp [secuenciaAcopleReescalado, acoplePlaquetaReescalado, defectoPlaqueta,
+            mul_assoc, mul_left_comm]
+      _ ≤ (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ m := by
+          rw [hval]
+  have hDec3 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m ≤
+        (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ m := by
+    intro m
+    exact le_trans (hDec m) (by gcongr; norm_num)
+  have hComp3 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m *
+        ((1 / 2 : ℝ) ^ m)⁻¹ ≤ (1 / 2 : ℝ) := by
+    intro m
+    exact le_trans (hComp m) (by norm_num)
+  have hDecPow : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m ≤
+        (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ (1 * m) := by
+    intro m
+    simpa using hDec m
+  have hDecPow3 : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc0 (fun j => (1 / 2 : ℝ) ^ j) m ≤
+        (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (1 * m) := by
+    intro m
+    simpa using hDec3 m
+  exact compensacion_comparativa_su2_su3
+    pc0 pc0 pc0
+    transicionMuestra4D (1 / 2 : ℝ) (by norm_num) (by norm_num)
+    (fun m => (1 / 2 : ℝ) ^ m) (fun m => (1 / 2 : ℝ) ^ m)
+    (1 / 4 : ℝ) (1 / 2 : ℝ) (by norm_num) (by norm_num)
+    1 (by decide)
+    hComp hDec hDecPow hComp3 hDec3 hDecPow3 n
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
