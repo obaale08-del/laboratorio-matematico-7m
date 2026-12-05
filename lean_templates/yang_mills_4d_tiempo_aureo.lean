@@ -697,6 +697,38 @@ theorem compensacion_resumen_condiciones (pc : EstadoPlaquetaContinuo)
   · exact compensacion_geometrica_factorCompEspaciado pc p factorRef hFactorPos hFactorLtOne c C hDec n
   · exact compensacion_potencia_superior pc p factorRef hFactorPos hFactorLtOne c C hCPos k hk hDecPow n
 
+/-- Construye la secuencia real `c n` evaluando `acoplePlaquetaReescalado` en un estado
+    `pc` y una sucesión de factores de compensación `factorEnPaso n`. -/
+def secuenciaAcopleReescalado (pc : EstadoPlaquetaContinuo)
+    (factorEnPaso : ℕ → ℝ) (n : ℕ) : ℝ :=
+  acoplePlaquetaReescalado pc (factorEnPaso n)
+
+/-- Enlaza `acoplePlaquetaReescalado` (a través de `secuenciaAcopleReescalado`) con las
+    condiciones de compensación asintótica respecto al refinamiento por `factorRef`. -/
+theorem compensacion_acoplePlaquetaReescalado (pc pcBase : EstadoPlaquetaContinuo)
+    (p : ParametrosTransicion) (factorRef : ℝ)
+    (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
+    (factorEnPaso : ℕ → ℝ)
+    (C : ℝ) (hCPos : 0 ≤ C) (k : ℕ) (hk : 1 ≤ k)
+    (hComp : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc factorEnPaso m * (factorRef ^ m)⁻¹ ≤ C)
+    (hDec : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc factorEnPaso m ≤ C * factorRef ^ m)
+    (hDecPow : ∀ m : ℕ,
+      secuenciaAcopleReescalado pc factorEnPaso m ≤ C * factorRef ^ (k * m))
+    (n : ℕ) :
+    (secuenciaAcopleReescalado pc factorEnPaso n *
+        factorCompEspaciado pcBase
+          (iterarRefinamiento pcBase p factorRef hFactorPos hFactorLtOne n) ≤ C) ∧
+    (secuenciaAcopleReescalado pc factorEnPaso n *
+        factorCompEspaciado pcBase
+          (iterarRefinamiento pcBase p factorRef hFactorPos hFactorLtOne n) ≤ C) ∧
+    (secuenciaAcopleReescalado pc factorEnPaso n *
+        factorCompEspaciado pcBase
+          (iterarRefinamiento pcBase p factorRef hFactorPos hFactorLtOne n) ≤ C) := by
+  exact compensacion_resumen_condiciones pcBase p factorRef hFactorPos hFactorLtOne
+    (secuenciaAcopleReescalado pc factorEnPaso) C hCPos k hk hComp hDec hDecPow n
+
 theorem iterarRefinamiento_resumen_cotas (pc : EstadoPlaquetaContinuo)
     (p : ParametrosTransicion) (factorRef : ℝ)
     (hFactorPos : 0 < factorRef) (hFactorLtOne : factorRef < 1)
